@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Код-квест · База HTML, JS и CSS</title>
+<title>Код-квест · HTML, JS и CSS</title>
 <style>
 :root {
   color-scheme: dark;
@@ -117,6 +117,7 @@ pre code { background: none; border: 0; padding: 0; color: inherit; font-size: i
 }
 .block-tab[data-kind="js"] .block-ico { background: var(--cyan); color: #05262b; }
 .block-tab[data-kind="css"] .block-ico { background: #b39dff; color: #1c1240; }
+.block-tab[data-kind="pro"] .block-ico { background: #fb7185; color: #350810; }
 .block-base { opacity: .72; font-weight: 600; }
 .block-count {
   font-family: var(--mono);
@@ -207,6 +208,7 @@ pre code { background: none; border: 0; padding: 0; color: inherit; font-size: i
 }
 .map-title[data-kind="js"]::before { background: var(--cyan); box-shadow: 0 0 8px rgba(34, 211, 238, .8); }
 .map-title[data-kind="css"]::before { background: #b39dff; box-shadow: 0 0 8px rgba(179, 157, 255, .8); }
+.map-title[data-kind="pro"]::before { background: #fb7185; box-shadow: 0 0 8px rgba(251, 113, 133, .8); }
 .map-count { font-family: var(--mono); font-size: 11px; font-weight: 700; color: #8f8ab8; white-space: nowrap; }
 .level-rail { display: flex; gap: 5px; }
 .level-btn {
@@ -290,23 +292,6 @@ pre code { background: none; border: 0; padding: 0; color: inherit; font-size: i
 .theory-body p:last-child { margin-bottom: 0; }
 .theory-body .snippet { margin-top: 7px; background: #0a0e20; border-color: rgba(255, 255, 255, .08); }
 
-.hints { margin-top: 12px; display: flex; flex-direction: column; gap: 7px; }
-.hint { border: 1px solid rgba(255, 255, 255, .08); border-radius: 12px; background: rgba(255, 255, 255, .028); overflow: hidden; }
-.hint summary {
-  display: flex; align-items: center; gap: 8px;
-  padding: 9px 11px;
-  cursor: pointer; list-style: none;
-  color: #d8d4f6; font-size: 12.5px; font-weight: 700;
-  user-select: none;
-}
-.hint summary::-webkit-details-marker { display: none; }
-.hint summary::after { content: "+"; margin-left: auto; color: #8f8ab8; font-size: 16px; font-weight: 500; line-height: 1; }
-.hint[open] summary::after { content: "–"; }
-.hint summary:hover { background: rgba(255, 255, 255, .04); }
-.hint-ico { font-size: 13px; }
-.hint-body { padding: 0 11px 11px; font-size: 12.5px; line-height: 1.55; color: #b9b5db; }
-.hint-body p { margin: 0 0 7px; }
-.hint-body p:last-child { margin-bottom: 0; }
 .snippet {
   margin: 6px 0 0;
   padding: 10px 11px;
@@ -475,6 +460,7 @@ body.modal-open { overflow: hidden; }
 }
 .victory-list li:nth-child(2) .vic-tag { background: #8b7bff; color: #fff; }
 .victory-list li:nth-child(3) .vic-tag { background: #22d3ee; color: #06262b; }
+.victory-list li:nth-child(4) .vic-tag { background: #fb7185; color: #350810; }
 .victory-actions { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
 .modal-close {
   position: absolute; top: 12px; right: 14px;
@@ -506,6 +492,10 @@ body.modal-open { overflow: hidden; }
 }
 
 /* ── Адаптивность ──────────────────────────────────── */
+@media (max-width: 1180px) {
+  .block-base { display: none; }
+  .block-tab { padding: 6px 9px; gap: 6px; }
+}
 @media (max-width: 920px) {
   html, body { height: auto; }
   body { overflow: auto; }
@@ -554,12 +544,12 @@ body.modal-open { overflow: hidden; }
       <div class="logo" aria-hidden="true">&lt;/&gt;</div>
       <div class="brand-text">
         <div class="brand-title">Код-квест</div>
-        <div class="brand-sub">30 заданий · HTML, JS, CSS</div>
+        <div class="brand-sub">40 заданий · 4 блока</div>
       </div>
     </div>
     <nav class="blocks" id="blocksNav" aria-label="Блоки заданий"></nav>
     <div class="top-right">
-      <div class="score" id="scoreBox" title="Пройдено заданий"><span id="scoreStar" aria-hidden="true">★</span><span id="scoreText">0 / 30</span></div>
+      <div class="score" id="scoreBox" title="Пройдено заданий"><span id="scoreStar" aria-hidden="true">★</span><span id="scoreText">0 / 40</span></div>
       <button class="btn-icon" id="resetAllBtn" type="button" title="Начать всё заново" aria-label="Начать всё заново">↺</button>
     </div>
   </header>
@@ -589,7 +579,6 @@ body.modal-open { overflow: hidden; }
           <summary><span class="theory-ico" aria-hidden="true">📖</span>Справка</summary>
           <div class="theory-body" id="taskTheoryBody"></div>
         </details>
-        <div class="hints" id="taskHints"></div>
       </section>
     </div>
 
@@ -682,13 +671,7 @@ const HTML_BLOCK = {
       title: 'Первый заголовок',
       desc: `HTML — это скелет страницы. Он состоит из элементов, а элементы записывают тегами. Самый главный заголовок страницы создают тегом ${inlineCode('<h1>')}.`,
       goals: [`Добавь заголовок ${inlineCode('<h1>')} с текстом «Моя первая страница»`],
-      theory: `<p>Тег — это команда в угловых скобках. У большинства элементов есть открывающий тег, содержимое и закрывающий тег с косой чертой.</p><p>Заголовок ${inlineCode('<h1>')} — самый главный на странице. Обычно он один и рассказывает, о чём страница.</p>${snippet('<h1>Моя первая страница</h1>')}`,
-      hints: [
-        {
-          title: 'Подсказка · Синтаксис',
-          body: '<p>Открывающий тег, текст и закрывающий тег:</p>' + snippet('<h1>Моя первая страница</h1>')
-        }
-      ],
+      theory: `<p>Тег — это команда в угловых скобках. У большинства элементов есть открывающий тег, содержимое и закрывающий тег с косой чертой.</p><p>Заголовок ${inlineCode('<h1>')} — самый главный на странице. Обычно он один и рассказывает, о чём страница.</p>${snippet('<h1>Текст заголовка</h1>')}`,
       starter: '<!-- Добавь заголовок h1 -->\n',
       test: async () => {
         const h1 = document.querySelector('h1');
@@ -706,13 +689,7 @@ const HTML_BLOCK = {
       title: 'Абзац текста',
       desc: `Абзац обычного текста записывают тегом ${inlineCode('<p>')}. Он помогает разбить текст на смысловые части.`,
       goals: [`Добавь абзац ${inlineCode('<p>')} с любым текстом о себе`],
-      theory: `<p>${inlineCode('<p>')} — блочный элемент: он начинается с новой строки, а браузер сам добавляет небольшие отступы сверху и снизу.</p><p>Внутри абзаца может быть обычный текст и другие элементы, например ${inlineCode('<strong>')} или ${inlineCode('<a>')}.</p>${snippet('<p>Я учусь программировать и люблю игры.</p>')}`,
-      hints: [
-        {
-          title: 'Подсказка · Синтаксис',
-          body: '<p>Внутри тега <code>p</code> пишется обычный текст:</p>' + snippet('<p>Я учусь программировать и люблю игры.</p>')
-        }
-      ],
+      theory: `<p>${inlineCode('<p>')} — блочный элемент: он начинается с новой строки, а браузер сам добавляет небольшие отступы сверху и снизу.</p><p>Внутри абзаца может быть обычный текст и другие элементы, например ${inlineCode('<strong>')} или ${inlineCode('<a>')}.</p>${snippet('<p>Текст обычного абзаца.</p>')}`,
       starter: '<h1>Моя первая страница</h1>\n<!-- Добавь абзац p -->',
       test: async () => {
         const p = document.querySelector('p');
@@ -730,13 +707,7 @@ const HTML_BLOCK = {
       title: 'Заголовки поменьше',
       desc: `Заголовки бывают разных уровней: ${inlineCode('<h2>')} — раздел, ${inlineCode('<h3>')} — подраздел. Так странице проще читать.`,
       goals: [`Добавь ${inlineCode('<h2>')} с текстом «Мои увлечения»`, `Добавь ${inlineCode('<h3>')} с текстом «Любимое занятие»`],
-      theory: `<p>Всего есть шесть уровней заголовков: от ${inlineCode('<h1>')} до ${inlineCode('<h6>')}. Чем меньше номер, тем важнее заголовок.</p><p>Заголовки строят иерархию: ${inlineCode('<h1>')} — тема страницы, ${inlineCode('<h2>')} — крупный раздел, ${inlineCode('<h3>')} — подраздел внутри него.</p>${snippet('<h2>Мои увлечения</h2>\n<h3>Любимое занятие</h3>')}`,
-      hints: [
-        {
-          title: 'Подсказка · Готовый фрагмент',
-          body: snippet('<h1>Моя первая страница</h1>\n<h2>Мои увлечения</h2>\n<h3>Любимое занятие</h3>')
-        }
-      ],
+      theory: `<p>Всего есть шесть уровней заголовков: от ${inlineCode('<h1>')} до ${inlineCode('<h6>')}. Чем меньше номер, тем важнее заголовок.</p><p>Заголовки строят иерархию: ${inlineCode('<h1>')} — тема страницы, ${inlineCode('<h2>')} — крупный раздел, ${inlineCode('<h3>')} — подраздел внутри него.</p>${snippet('<h2>Название раздела</h2>\n<h3>Название подраздела</h3>')}`,
       starter: '<h1>Моя первая страница</h1>\n<!-- Добавь h2 и h3 -->',
       test: async () => {
         const issues = [];
@@ -760,13 +731,7 @@ const HTML_BLOCK = {
       title: 'Маркированный список',
       desc: `Список с точками создают с помощью тега ${inlineCode('<ul>')}. Каждый пункт внутри — тег ${inlineCode('<li>')}.`,
       goals: [`Создай маркированный список ${inlineCode('<ul>')} из трёх любимых предметов или занятий`],
-      theory: `<p>${inlineCode('<ul>')} — контейнер маркированного списка, а ${inlineCode('<li>')} — один пункт списка (list item). Маркеры браузер рисует сам.</p><p>Внутри ${inlineCode('<ul>')} могут быть только пункты ${inlineCode('<li>')}, но внутрь каждого пункта можно вкладывать текст и другие теги.</p>${snippet('<ul>\n  <li>Программирование</li>\n  <li>Музыка</li>\n  <li>Спорт</li>\n</ul>')}`,
-      hints: [
-        {
-          title: 'Подсказка · Готовый список',
-          body: snippet('<h1>Что я люблю</h1>\n<ul>\n  <li>Программирование</li>\n  <li>Музыка</li>\n  <li>Спорт</li>\n</ul>')
-        }
-      ],
+      theory: `<p>${inlineCode('<ul>')} — контейнер маркированного списка, а ${inlineCode('<li>')} — один пункт списка (list item). Маркеры браузер рисует сам.</p><p>Внутри ${inlineCode('<ul>')} могут быть только пункты ${inlineCode('<li>')}, но внутрь каждого пункта можно вкладывать текст и другие теги.</p>${snippet('<ul>\n  <li>Первый пункт</li>\n  <li>Второй пункт</li>\n</ul>')}`,
       starter: '<h1>Что я люблю</h1>\n<!-- Создай список ul с тремя пунктами li -->',
       test: async () => {
         const ul = document.querySelector('ul');
@@ -785,13 +750,7 @@ const HTML_BLOCK = {
       title: 'Нумерованный список',
       desc: `Список с числами создают с помощью тега ${inlineCode('<ol>')}. Пункты внутри — всё те же ${inlineCode('<li>')}.`,
       goals: [`Создай нумерованный список ${inlineCode('<ol>')} из трёх шагов`],
-      theory: `<p>${inlineCode('<ol>')} — упорядоченный список (ordered list). Браузер сам нумерует пункты по порядку.</p><p>Внутри ${inlineCode('<ol>')} так же используются ${inlineCode('<li>')}. Выбирай ${inlineCode('<ol>')}, когда важен порядок: план, инструкция, шаги рецепта.</p>${snippet('<ol>\n  <li>Проснуться</li>\n  <li>Сделать зарядку</li>\n  <li>Позавтракать</li>\n</ol>')}`,
-      hints: [
-        {
-          title: 'Подсказка · Готовый список',
-          body: snippet('<h1>План на день</h1>\n<ol>\n  <li>Проснуться</li>\n  <li>Сделать зарядку</li>\n  <li>Позавтракать</li>\n</ol>')
-        }
-      ],
+      theory: `<p>${inlineCode('<ol>')} — упорядоченный список (ordered list). Браузер сам нумерует пункты по порядку.</p><p>Внутри ${inlineCode('<ol>')} так же используются ${inlineCode('<li>')}. Выбирай ${inlineCode('<ol>')}, когда важен порядок: план, инструкция, шаги рецепта.</p>${snippet('<ol>\n  <li>Первый шаг</li>\n  <li>Второй шаг</li>\n</ol>')}`,
       starter: '<h1>План на день</h1>\n<!-- Создай нумерованный список ol из трёх шагов -->',
       test: async () => {
         const ol = document.querySelector('ol');
@@ -810,13 +769,7 @@ const HTML_BLOCK = {
       title: 'Ссылка на сайт',
       desc: `Ссылка создаётся тегом ${inlineCode('<a>')}. Адрес сайта указывают в атрибуте ${inlineCode('href')}, а текст ссылки — между тегами.`,
       goals: [`Добавь ссылку на любимый сайт: ${inlineCode('<a href="https://...">Название сайта</a>')}`],
-      theory: `<p>Тег ${inlineCode('<a>')} (anchor) превращает текст в ссылку. Атрибут ${inlineCode('href')} хранит адрес, куда ведёт ссылка.</p><p>Адрес лучше указывать полностью, вместе с ${inlineCode('https://')}. Текст между открывающим и закрывающим тегом — то, что увидит и нажмёт пользователь.</p>${snippet('<a href="https://example.com">Пример сайта</a>')}`,
-      hints: [
-        {
-          title: 'Подсказка · Готовый фрагмент',
-          body: snippet('<h1>Полезные ссылки</h1>\n<a href="https://example.com">Сайт с примерами</a>')
-        }
-      ],
+      theory: `<p>Тег ${inlineCode('<a>')} (anchor) превращает текст в ссылку. Атрибут ${inlineCode('href')} хранит адрес, куда ведёт ссылка.</p><p>Адрес лучше указывать полностью, вместе с ${inlineCode('https://')}. Текст между открывающим и закрывающим тегом — то, что увидит и нажмёт пользователь.</p>${snippet('<a href="https://example.org">Текст ссылки</a>')}`,
       starter: '<h1>Полезные ссылки</h1>\n<!-- Добавь ссылку на любимый сайт -->',
       test: async () => {
         const link = document.querySelector('a');
@@ -840,13 +793,7 @@ const HTML_BLOCK = {
       title: 'Выделение текста',
       desc: `Тег ${inlineCode('<strong>')} делает текст важным и жирным, а ${inlineCode('<em>')} — интонационно выделенным и курсивным.`,
       goals: [`Оберни слово «программировать» в ${inlineCode('<strong>')}`, `Оберни слово «рисовать» в ${inlineCode('<em>')}`],
-      theory: `<p>${inlineCode('<strong>')} означает «важно»: браузер по умолчанию показывает такой текст жирным. ${inlineCode('<em>')} означает «смысловое ударение»: браузер показывает его курсивом.</p><p>Важно не просто сделать текст жирным, а обернуть в теги само слово внутри абзаца.</p>${snippet('<p>Я люблю <strong>программировать</strong> и <em>рисовать</em>.</p>')}`,
-      hints: [
-        {
-          title: 'Подсказка · Готовый абзац',
-          body: snippet('<h1>Обо мне</h1>\n<p>Я люблю <strong>программировать</strong> и <em>рисовать</em>.</p>')
-        }
-      ],
+      theory: `<p>${inlineCode('<strong>')} означает «важно»: браузер по умолчанию показывает такой текст жирным. ${inlineCode('<em>')} означает «смысловое ударение»: браузер показывает его курсивом.</p><p>Важно не просто сделать текст жирным, а обернуть в теги само слово внутри абзаца.</p>${snippet('<p>Я люблю <strong>читать</strong> и <em>гулять</em>.</p>')}`,
       starter: '<h1>Обо мне</h1>\n<p>Я люблю программировать и рисовать.</p>',
       test: async () => {
         const p = document.querySelector('p');
@@ -874,13 +821,7 @@ const HTML_BLOCK = {
       title: 'Кнопка',
       desc: `Кнопку создаёт тег ${inlineCode('<button>')}. Пока кнопка просто есть на странице — оживлять её мы будем в блоке JavaScript.`,
       goals: [`Добавь кнопку ${inlineCode('<button>')} с текстом «Нажми на меня»`],
-      theory: `<p>${inlineCode('<button>')} — интерактивный элемент. Пользователь может нажать на него мышью, пальцем или клавиатурой.</p><p>Это не ссылка: кнопка сама по себе никуда не ведёт. Её поведение задаёт JavaScript, который ты подключишь в следующем блоке.</p>${snippet('<button type="button">Нажми на меня</button>')}`,
-      hints: [
-        {
-          title: 'Подсказка · Готовый фрагмент',
-          body: snippet('<h1>Кнопка</h1>\n<button type="button">Нажми на меня</button>')
-        }
-      ],
+      theory: `<p>${inlineCode('<button>')} — интерактивный элемент. Пользователь может нажать на него мышью, пальцем или клавиатурой.</p><p>Это не ссылка: кнопка сама по себе никуда не ведёт. Её поведение задаёт JavaScript, который ты подключишь в следующем блоке.</p>${snippet('<button type="button">Текст кнопки</button>')}`,
       starter: '<h1>Кнопка</h1>\n<!-- Добавь кнопку button -->',
       test: async () => {
         const button = document.querySelector('button');
@@ -898,13 +839,7 @@ const HTML_BLOCK = {
       title: 'Атрибуты id и class',
       desc: `Атрибуты добавляют элементу дополнительные свойства. ${inlineCode('id')} — уникальное имя элемента, ${inlineCode('class')} — имя группы для стилей и скриптов.`,
       goals: [`Добавь заголовку ${inlineCode('<h1>')} атрибут ${inlineCode('id="profile-title"')}`, `Добавь абзацу ${inlineCode('<p>')} атрибут ${inlineCode('class="note"')}`],
-      theory: `<p>Атрибут записывают внутри открывающего тега парой «имя=значение», значение — в кавычках.</p><p>${inlineCode('id')} должен быть уникальным на странице, а один и тот же ${inlineCode('class')} можно назначать многим элементам. По этим именам элементы находят CSS и JavaScript.</p>${snippet('<h1 id="profile-title">Мой профиль</h1>\n<p class="note">Текст заметки</p>')}`,
-      hints: [
-        {
-          title: 'Подсказка · Готовый фрагмент',
-          body: snippet('<h1 id="profile-title">Мой профиль</h1>\n<p class="note">Я учусь в 7 классе и люблю программирование.</p>')
-        }
-      ],
+      theory: `<p>Атрибут записывают внутри открывающего тега парой «имя=значение», значение — в кавычках.</p><p>${inlineCode('id')} должен быть уникальным на странице, а один и тот же ${inlineCode('class')} можно назначать многим элементам. По этим именам элементы находят CSS и JavaScript.</p>${snippet('<h1 id="main-title">Заголовок</h1>\n<p class="text">Абзац</p>')}`,
       starter: '<h1>Мой профиль</h1>\n<p>Я учусь в 7 классе и люблю программирование.</p>',
       extraCss: '#profile-title { color: #ffd166; }\n.note { color: #b8f3dd; }',
       test: async () => {
@@ -934,17 +869,7 @@ const HTML_BLOCK = {
         'Маркированный список <code>ul</code> минимум из двух книг',
         'Ссылка <code>a</code> с адресом <code>https://...</code> и текстом'
       ],
-      theory: `<p>Страница собирается из элементов, как конструктор. Сначала ставят главный заголовок, затем поясняющий абзац, списки и ссылки.</p><p>Проверь, что каждый тег закрыт, список находится внутри ${inlineCode('<ul>')}, а у ссылки есть ${inlineCode('href')}.</p>${snippet('<h1>Мои любимые книги</h1>\n<p>Эти книги я советую прочитать.</p>\n<ul>\n  <li>Первая книга</li>\n  <li>Вторая книга</li>\n</ul>\n<a href="https://example.com">Сайт с книгами</a>')}`,
-      hints: [
-        {
-          title: 'Подсказка · Каркас страницы',
-          body: snippet('<h1>Мои любимые книги</h1>\n<p>Эти книги я советую прочитать.</p>\n<ul>\n  <li>Первая книга</li>\n  <li>Вторая книга</li>\n</ul>\n<a href="https://example.com">Сайт с книгами</a>')
-        },
-        {
-          title: 'Подсказка · Что проверит игра',
-          body: '<p>Нужны непустой <code>h1</code>, абзац минимум из трёх символов, <code>ul</code> с двумя пунктами <code>li</code> и ссылка с адресом <code>https://...</code> и текстом.</p>'
-        }
-      ],
+      theory: `<p>Страница собирается из элементов, как конструктор. Сначала ставят главный заголовок, затем поясняющий абзац, списки и ссылки.</p><p>Проверь, что каждый тег закрыт, список находится внутри ${inlineCode('<ul>')}, а у ссылки есть ${inlineCode('href')}.</p>${snippet('<h1>Название страницы</h1>\n<p>Описание страницы.</p>\n<ul>\n  <li>Первый пункт</li>\n</ul>\n<a href="https://example.org">Текст ссылки</a>')}`,
       starter: '<!-- Собери мини-страницу:\nзаголовок h1, абзац p, список ul из двух книг и ссылку a -->\n',
       test: async () => {
         const issues = [];
@@ -998,17 +923,7 @@ const JS_BLOCK = {
       title: 'Меняем текст',
       desc: `JavaScript может менять содержимое страницы. Сначала находят элемент по ${inlineCode('id')} с помощью ${inlineCode("document.getElementById('hello')")}, а потом меняют его свойство ${inlineCode('textContent')}.`,
       goals: [`Замени текст у элемента с ${inlineCode('id="hello"')} на «Привет, JavaScript!»`],
-      theory: `<p>Браузер строит из HTML дерево элементов — DOM. JavaScript обращается к этому дереву и может менять текст, стили и атрибуты.</p><p>Метод ${inlineCode("document.getElementById('hello')")} находит элемент по его ${inlineCode('id')}, а свойство ${inlineCode('textContent')} читает или заменяет текст внутри элемента.</p><p>В этом блоке твой код уже подключён как ${inlineCode('<script>')} в конце страницы, поэтому элементы уже существуют.</p>${snippet("const title = document.getElementById('hello');\ntitle.textContent = 'Привет, JavaScript!';")}`,
-      hints: [
-        {
-          title: 'Подсказка · Свойство textContent',
-          body: `<p>В заготовке уже есть переменная <code>title</code>. Присвой ей новый текст:</p>${snippet("title.textContent = 'Привет, JavaScript!';")}`
-        },
-        {
-          title: 'Подсказка · Готовый вариант',
-          body: snippet("const title = document.getElementById('hello');\ntitle.textContent = 'Привет, JavaScript!';")
-        }
-      ],
+      theory: `<p>Браузер строит из HTML дерево элементов — DOM. JavaScript обращается к этому дереву и может менять текст, стили и атрибуты.</p><p>Метод ${inlineCode("document.getElementById('message')")} находит элемент по его ${inlineCode('id')}, а свойство ${inlineCode('textContent')} читает или заменяет текст внутри элемента.</p><p>В этом блоке твой код уже подключён как ${inlineCode('<script>')} в конце страницы, поэтому элементы уже существуют.</p>${snippet("const message = document.getElementById('message');\nmessage.textContent = 'Новый текст';")}`,
       starter: "const title = document.getElementById('hello');\n// Задай title.textContent нужный текст\n",
       html: '<h1 id="hello">Привет!</h1>\n<p>JavaScript может менять текст на странице.</p>',
       test: async () => {
@@ -1027,17 +942,7 @@ const JS_BLOCK = {
       title: 'Переменная',
       desc: `Переменная — это имя, под которым хранится значение. Создают её словами ${inlineCode('let')} или ${inlineCode('const')}. Подставь значение переменной в строку с помощью ${inlineCode('+')}.`,
       goals: ['Создай переменную <code>name</code> с любым именем и выведи в <code>#out</code> фразу «Привет, {name}!»'],
-      theory: `<p>${inlineCode('const')} создаёт переменную, значение которой не будет меняться, а ${inlineCode('let')} — переменную, которую можно менять.</p><p>Текст (строку) записывают в кавычках. Знак ${inlineCode('+')} склеивает строки: ${inlineCode("'Привет, ' + name + '!'")}.</p>${snippet("const name = 'Алиса';\nout.textContent = 'Привет, ' + name + '!';")}`,
-      hints: [
-        {
-          title: 'Подсказка · Переменная и строка',
-          body: `<p>Создай переменную <code>name</code> и подставь её в приветствие:</p>${snippet("const name = 'Алиса';\nout.textContent = 'Привет, ' + name + '!';")}`
-        },
-        {
-          title: 'Подсказка · Что проверит игра',
-          body: '<p>В коде должна быть переменная <code>name</code>, а в <code>#out</code> — фраза, которая начинается с «Привет, » и заканчивается на «!».</p>'
-        }
-      ],
+      theory: `<p>${inlineCode('const')} создаёт переменную, значение которой не будет меняться, а ${inlineCode('let')} — переменную, которую можно менять.</p><p>Текст (строку) записывают в кавычках. Знак ${inlineCode('+')} склеивает строки: ${inlineCode("'Я люблю ' + fruit")}.</p>${snippet("const fruit = 'яблоко';\nconst phrase = 'Я люблю ' + fruit;")}`,
       starter: "const out = document.getElementById('out');\n// Создай переменную name и выведи приветствие\n",
       html: '<h1>Знакомство</h1>\n<p id="out">Здесь появится приветствие</p>',
       extraCss: '#out { color: #ffd166; font-weight: 700; }',
@@ -1060,17 +965,7 @@ const JS_BLOCK = {
       title: 'Числа и сумма',
       desc: `Числа можно хранить в переменных и складывать с помощью оператора ${inlineCode('+')}. Результат вычисления тоже можно вывести на страницу.`,
       goals: ['Создай переменные <code>a</code> и <code>b</code> со значениями 7 и 5 и выведи в <code>#out</code> их сумму'],
-      theory: `<p>Числа записывают без кавычек: ${inlineCode('7')}, ${inlineCode('5')}, ${inlineCode('3.14')}. В кавычках это уже строка, и ${inlineCode('+')} будет склеивать её, а не складывать.</p><p>Когда число попадает в ${inlineCode('textContent')}, браузер сам превращает его в текст для показа на странице.</p>${snippet("const a = 7;\nconst b = 5;\nout.textContent = a + b;")}`,
-      hints: [
-        {
-          title: 'Подсказка · Числа и сложение',
-          body: snippet("const a = 7;\nconst b = 5;\nout.textContent = a + b;")
-        },
-        {
-          title: 'Подсказка · Почему без кавычек',
-          body: `<p>Запись <code>'7' + '5'</code> даст строку <code>'75'</code>, а не число 12. Числа пиши без кавычек.</p>`
-        }
-      ],
+      theory: `<p>Числа записывают без кавычек: ${inlineCode('1')}, ${inlineCode('-2')}, ${inlineCode('3.14')}. В кавычках это уже строка, и ${inlineCode('+')} будет склеивать её, а не складывать.</p><p>Когда число попадает в ${inlineCode('textContent')}, браузер сам превращает его в текст для показа на странице.</p>${snippet("const first = 3;\nconst second = 4;\nresult.textContent = first + second;")}`,
       starter: "const out = document.getElementById('out');\n// Создай переменные a и b\n// Выведи в out их сумму\n",
       html: '<h1>Считаем</h1>\n<p id="out">Здесь появится результат</p>',
       extraCss: '#out { color: #ffd166; font-weight: 700; font-size: 22px; }',
@@ -1094,17 +989,7 @@ const JS_BLOCK = {
       title: 'Первый клик',
       desc: `Событие ${inlineCode('click')} происходит, когда пользователь нажимает на кнопку. Обработчик события — это функция, которая запускается в ответ на клик.`,
       goals: ['Сделай так, чтобы по клику текст кнопки менялся на «Готово! ✨»'],
-      theory: `<p>Событие — это действие пользователя: клик, нажатие клавиши, ввод текста. Обработчик события — функция, которую нужно заранее подключить.</p><p>Один из способов — свойство ${inlineCode('onclick')}. Ты присваиваешь ему функцию, и браузер вызовет её позже, когда пользователь кликнет.</p>${snippet("magic.onclick = function () {\n  magic.textContent = 'Готово! ✨';\n};")}`,
-      hints: [
-        {
-          title: 'Подсказка · Обработчик через onclick',
-          body: snippet("magic.onclick = function () {\n  magic.textContent = 'Готово! ✨';\n};")
-        },
-        {
-          title: 'Подсказка · Что происходит',
-          body: '<p>Код внутри функции пока не выполняется. Он сработает только после клика по кнопке.</p>'
-        }
-      ],
+      theory: `<p>Событие — это действие пользователя: клик, нажатие клавиши, ввод текста. Обработчик события — функция, которую нужно заранее подключить.</p><p>Один из способов — свойство ${inlineCode('onclick')}. Ты присваиваешь ему функцию, и браузер вызовет её позже, когда пользователь кликнет.</p>${snippet("button.onclick = function () {\n  button.textContent = 'Новый текст';\n};")}`,
       starter: "const magic = document.getElementById('magic');\n// Добавь обработчик клика, который изменит текст кнопки\n",
       html: '<h1>Первая кнопка</h1>\n<button id="magic" type="button">Нажми на меня</button>',
       test: async () => {
@@ -1127,17 +1012,7 @@ const JS_BLOCK = {
       title: 'Цвет по клику',
       desc: `JavaScript может менять не только текст, но и стиль. Например, свойство ${inlineCode('style.background')} задаёт цвет фона элемента.`,
       goals: [`Сделай так, чтобы по клику фон кнопки стал зелёным: ${inlineCode('#34d399')}`],
-      theory: `<p>У каждого элемента есть объект ${inlineCode('style')}. Через него можно менять CSS-свойства прямо из JavaScript.</p><p>Свойства записывают в camelCase: ${inlineCode('background')}, ${inlineCode('backgroundColor')}, ${inlineCode('fontSize')}. Цвет удобно задавать в формате ${inlineCode('#RRGGBB')}.</p>${snippet("paint.onclick = function () {\n  paint.style.background = '#34d399';\n};")}`,
-      hints: [
-        {
-          title: 'Подсказка · Смена фона',
-          body: snippet("paint.onclick = function () {\n  paint.style.background = '#34d399';\n};")
-        },
-        {
-          title: 'Подсказка · Другой вариант',
-          body: snippet("paint.onclick = function () {\n  paint.style.backgroundColor = '#34d399';\n};")
-        }
-      ],
+      theory: `<p>У каждого элемента есть объект ${inlineCode('style')}. Через него можно менять CSS-свойства прямо из JavaScript.</p><p>Свойства записывают в camelCase: ${inlineCode('background')}, ${inlineCode('backgroundColor')}, ${inlineCode('fontSize')}. Цвет удобно задавать в формате ${inlineCode('#RRGGBB')}.</p>${snippet("element.onclick = function () {\n  element.style.background = 'tomato';\n};")}`,
       starter: "const paint = document.getElementById('paint');\n// По клику задай paint.style.background = '#34d399'\n",
       html: '<h1>Цветная кнопка</h1>\n<button id="paint" type="button">Покрась меня</button>',
       test: async () => {
@@ -1160,17 +1035,7 @@ const JS_BLOCK = {
       title: 'Счётчик нажатий',
       desc: 'Переменные помогают хранить состояние. Например, счётчик нажатий. При каждом клике увеличивай число на 1 и выводи его на страницу.',
       goals: ['Сделай так, чтобы каждый клик увеличивал число в <code>#count</code> на 1'],
-      theory: `<p>Чтобы значение менялось, переменную объявляют через ${inlineCode('let')}. Запись ${inlineCode('count = count + 1')} берёт старое значение, прибавляет 1 и сохраняет результат обратно.</p><p>Обработчик вызывается при каждом клике заново, поэтому счётчик растёт: 0 → 1 → 2 → 3.</p>${snippet("plus.onclick = function () {\n  count = count + 1;\n  out.textContent = count;\n};")}`,
-      hints: [
-        {
-          title: 'Подсказка · Шаг за шагом',
-          body: snippet("plus.onclick = function () {\n  count = count + 1;\n  out.textContent = count;\n};")
-        },
-        {
-          title: 'Подсказка · Короткая запись',
-          body: `<p><code>count += 1;</code> или <code>count++;</code> — то же самое, что <code>count = count + 1;</code>.</p>`
-        }
-      ],
+      theory: `<p>Чтобы значение менялось, переменную объявляют через ${inlineCode('let')}. Запись ${inlineCode('clicks = clicks + 1')} берёт старое значение, прибавляет 1 и сохраняет результат обратно.</p><p>Обработчик вызывается при каждом клике заново, поэтому значение растёт.</p>${snippet("let clicks = 0;\nclicks = clicks + 1;")}`,
       starter: "let count = 0;\nconst out = document.getElementById('count');\nconst plus = document.getElementById('plus');\n// По клику увеличивай count и выводи его в out\n",
       html: '<h1>Счётчик</h1>\n<p class="counter-line">Нажатий: <span id="count">0</span></p>\n<button id="plus" type="button">+1</button>',
       extraCss: '.counter-line { font-size: 20px; }\n#count { color: #ffd166; font-weight: 800; font-size: 24px; }',
@@ -1195,17 +1060,7 @@ const JS_BLOCK = {
       title: 'Условие if / else',
       desc: `Условие ${inlineCode('if')} выполняет один код, если выражение истинно, и другой код после ${inlineCode('else')} — если ложно.`,
       goals: ['По клику на кнопку проверь число из поля <code>#age</code>: если меньше 18 — выведи «Доступ запрещён», иначе — «Добро пожаловать»'],
-      theory: `<p>Сравнения возвращают истину или ложь: ${inlineCode('age < 18')}, ${inlineCode('age === 18')}, ${inlineCode('age > 18')}.</p><p>Свойство ${inlineCode('.value')} у поля ввода возвращает строку. Чтобы сравнивать как число, используют ${inlineCode('Number(age.value)')} или ${inlineCode('parseInt(age.value)')}.</p><p>Код после ${inlineCode('if (условие)')} выполняется, когда условие истинно; код после ${inlineCode('else')} — когда ложно.</p>${snippet("check.onclick = function () {\n  if (Number(age.value) < 18) {\n    result.textContent = 'Доступ запрещён';\n  } else {\n    result.textContent = 'Добро пожаловать';\n  }\n};")}`,
-      hints: [
-        {
-          title: 'Подсказка · Условие и ввод',
-          body: `<p>Прочитай значение поля и сравни его с 18:</p>${snippet("const years = Number(age.value);\nif (years < 18) {\n  result.textContent = 'Доступ запрещён';\n} else {\n  result.textContent = 'Добро пожаловать';\n}")}`
-        },
-        {
-          title: 'Подсказка · Готовый обработчик',
-          body: snippet("check.onclick = function () {\n  if (Number(age.value) < 18) {\n    result.textContent = 'Доступ запрещён';\n  } else {\n    result.textContent = 'Добро пожаловать';\n  }\n};")
-        }
-      ],
+      theory: `<p>Сравнения возвращают истину или ложь: ${inlineCode('score >= 60')}, ${inlineCode('score === 100')}.</p><p>Свойство ${inlineCode('.value')} у поля ввода возвращает строку. Чтобы сравнивать как число, используют ${inlineCode('Number(input.value)')} или ${inlineCode('parseInt(input.value)')}.</p><p>Код после ${inlineCode('if (условие)')} выполняется, когда условие истинно; код после ${inlineCode('else')} — когда ложно.</p>${snippet("if (score >= 60) {\n  result.textContent = 'Сдано';\n} else {\n  result.textContent = 'Не сдано';\n}")}`,
       starter: "const age = document.getElementById('age');\nconst result = document.getElementById('result');\nconst check = document.getElementById('check');\n// По клику проверь age.value и выведи результат в result\n",
       html: '<h1>Проверка возраста</h1>\n<label for="age">Сколько тебе лет?</label>\n<input id="age" type="number" min="0" placeholder="Введи число">\n<button id="check" type="button">Проверить</button>\n<p id="result">Здесь появится результат</p>',
       extraCss: '#result { color: #ffd166; font-weight: 700; }',
@@ -1239,17 +1094,7 @@ const JS_BLOCK = {
       title: 'Функция',
       desc: `Функция — это блок кода, который можно вызывать по имени. Она может принимать аргументы и возвращать результат с помощью ${inlineCode('return')}.`,
       goals: ['Создай функцию <code>double(number)</code>, которая возвращает число, умноженное на 2', 'Выведи в <code>#out</code> результат <code>double(21)</code>'],
-      theory: `<p>Функцию объявляют словом ${inlineCode('function')}, затем пишут имя, параметры в круглых скобках и тело в фигурных.</p><p>${inlineCode('return')} возвращает результат наружу и сразу завершает функцию. Вызов ${inlineCode('double(21)')} заменяется на то, что функция вернула.</p><p>Функцию можно вызывать много раз с разными аргументами: ${inlineCode('double(5)')}, ${inlineCode('double(21)')}.</p>${snippet("function double(number) {\n  return number * 2;\n}\n\nout.textContent = double(21);")}`,
-      hints: [
-        {
-          title: 'Подсказка · Объявление функции',
-          body: snippet("function double(number) {\n  return number * 2;\n}") 
-        },
-        {
-          title: 'Подсказка · Готовый вариант',
-          body: snippet("const out = document.getElementById('out');\n\nfunction double(number) {\n  return number * 2;\n}\n\nout.textContent = double(21);")
-        }
-      ],
+      theory: `<p>Функцию объявляют словом ${inlineCode('function')}, затем пишут имя, параметры в круглых скобках и тело в фигурных.</p><p>${inlineCode('return')} возвращает результат наружу и сразу завершает функцию. Вызов ${inlineCode('triple(7)')} заменяется на то, что функция вернула.</p><p>Функцию можно вызывать много раз с разными аргументами: ${inlineCode('triple(5)')}, ${inlineCode('triple(7)')}.</p>${snippet("function triple(number) {\n  return number * 3;\n}\n\nresult.textContent = triple(7);")}`,
       starter: "const out = document.getElementById('out');\n// Создай функцию double\n// Выведи в out результат double(21)\n",
       html: '<h1>Удвоитель</h1>\n<p>Функция должна возвращать число, умноженное на 2.</p>\n<p id="out">Здесь появится результат</p>',
       extraCss: '#out { color: #ffd166; font-weight: 700; }',
@@ -1287,17 +1132,7 @@ const JS_BLOCK = {
       title: 'addEventListener',
       desc: `Событие можно обработать современным способом — методом ${inlineCode('addEventListener')}. Он принимает название события ${inlineCode("'click'")} и функцию, которая выполнится при клике.`,
       goals: ['Подключи обработчик через <code>addEventListener</code>, чтобы по клику в <code>#out</code> появилось «Привет, мир!»'],
-      theory: `<p>Метод ${inlineCode("addEventListener('click', функция)")} подключает обработчик к элементу. Первый аргумент — название события, второй — функция-обработчик.</p><p>В отличие от свойства ${inlineCode('onclick')}, так можно подключить несколько обработчиков к одному событию. Это современный и более гибкий способ.</p>${snippet("btn.addEventListener('click', function () {\n  out.textContent = 'Привет, мир!';\n});")}`,
-      hints: [
-        {
-          title: 'Подсказка · Метод addEventListener',
-          body: snippet("btn.addEventListener('click', function () {\n  out.textContent = 'Привет, мир!';\n});")
-        },
-        {
-          title: 'Подсказка · Что проверит игра',
-          body: '<p>В коде должен быть вызов <code>addEventListener</code>, а после клика текст в <code>#out</code> должен измениться на «Привет, мир!».</p>'
-        }
-      ],
+      theory: `<p>Метод ${inlineCode("addEventListener('click', функция)")} подключает обработчик к элементу. Первый аргумент — название события, второй — функция-обработчик.</p><p>В отличие от свойства ${inlineCode('onclick')}, так можно подключить несколько обработчиков к одному событию. Это современный и более гибкий способ.</p>${snippet("button.addEventListener('click', function () {\n  output.textContent = 'Клик!';\n});")}`,
       starter: "const btn = document.getElementById('hello');\nconst out = document.getElementById('out');\n// Подключи обработчик через btn.addEventListener('click', ...)\n",
       html: '<h1>Слушаем событие</h1>\n<p id="out">Нажми на кнопку…</p>\n<button id="hello" type="button">Поздороваться</button>',
       extraCss: '#out { color: #ffd166; font-weight: 700; }',
@@ -1328,17 +1163,7 @@ const JS_BLOCK = {
       title: 'Мини-проект: лампочка',
       desc: 'Собери всё вместе: переменную-флаг, условие и событие. Пусть кнопка включает и выключает лампочку.',
       goals: ['По клику переключай лампу: выключена — <code>#2a3160</code>, включена — <code>#ffd166</code>'],
-      theory: `<p>Флаг — это переменная-переключатель со значениями ${inlineCode('true')} и ${inlineCode('false')}. Восклицательный знак ${inlineCode('!')} меняет значение на противоположное: ${inlineCode('isOn = !isOn')}.</p><p>После переключения флага условие решает, какой цвет поставить: включённый — ${inlineCode('#ffd166')}, выключенный — ${inlineCode('#2a3160')}. Можно менять ${inlineCode('lamp.style.background')} или переключать класс ${inlineCode('on')}.</p>${snippet("switchBtn.onclick = function () {\n  isOn = !isOn;\n  if (isOn) {\n    lamp.style.background = '#ffd166';\n  } else {\n    lamp.style.background = '#2a3160';\n  }\n};")}`,
-      hints: [
-        {
-          title: 'Подсказка · Переключаем состояние',
-          body: `<p>Сначала переверни флаг, потом проверь его условием:</p>${snippet("isOn = !isOn;\nif (isOn) {\n  lamp.style.background = '#ffd166';\n} else {\n  lamp.style.background = '#2a3160';\n}")}`
-        },
-        {
-          title: 'Подсказка · Готовый обработчик',
-          body: snippet("switchBtn.onclick = function () {\n  isOn = !isOn;\n  if (isOn) {\n    lamp.style.background = '#ffd166';\n  } else {\n    lamp.style.background = '#2a3160';\n  }\n};")
-        }
-      ],
+      theory: `<p>Флаг — это переменная-переключатель со значениями ${inlineCode('true')} и ${inlineCode('false')}. Восклицательный знак ${inlineCode('!')} меняет значение на противоположное: ${inlineCode('isActive = !isActive')}.</p><p>После переключения флага условие решает, что сделать: включённое состояние — одно действие, выключенное — другое. Можно менять ${inlineCode('element.style.background')} или переключать класс через ${inlineCode('classList.toggle')}.</p>${snippet("let isActive = false;\nbutton.addEventListener('click', function () {\n  isActive = !isActive;\n  if (isActive) {\n    // включённое состояние\n  } else {\n    // выключенное состояние\n  }\n});")}`,
       starter: "let isOn = false;\nconst lamp = document.getElementById('lamp');\nconst switchBtn = document.getElementById('switch');\n// По клику переключай isOn и меняй цвет лампы\n",
       html: '<h1>Лампочка</h1>\n<div class="lamp-wrap"><div id="lamp" class="lamp"></div></div>\n<button id="switch" type="button">Переключить свет</button>',
       test: async () => {
@@ -1389,13 +1214,7 @@ const CSS_BLOCK = {
       title: 'Цвет текста',
       desc: `CSS отвечает за внешний вид страницы. Правило состоит из селектора и свойств в фигурных скобках. Селектор ${inlineCode('h1')} выбирает заголовки, а свойство ${inlineCode('color')} задаёт цвет текста.`,
       goals: [`Покрась заголовок ${inlineCode('h1')} в жёлтый цвет ${inlineCode('#ffd166')}`],
-      theory: `<p>CSS-правило выглядит так: ${inlineCode('селектор { свойство: значение; }')}. Селектор говорит, к каким элементам применить стиль, а свойство — что именно изменить.</p><p>Селектор ${inlineCode('h1')} выбирает все заголовки h1. Цвета записывают по-разному: ${inlineCode('#ffd166')}, ${inlineCode('rgb(255, 209, 102)')} или названием. В фигурных скобках свойство отделяют от значения двоеточием, а правило — точкой с запятой.</p>${snippet("h1 {\n  color: #ffd166;\n}")}`,
-      hints: [
-        {
-          title: 'Подсказка · Селектор и свойство',
-          body: `<p>Выбери заголовок селектором <code>h1</code> и задай ему свойство <code>color</code>:</p>${snippet("h1 {\n  color: #ffd166;\n}")}`
-        }
-      ],
+      theory: `<p>CSS-правило выглядит так: ${inlineCode('селектор { свойство: значение; }')}. Селектор говорит, к каким элементам применить стиль, а свойство — что именно изменить.</p><p>Например, селектор ${inlineCode('h2')} выбирает все заголовки h2. Цвета записывают по-разному: ${inlineCode('#ff9f1c')}, ${inlineCode('rgb(255, 159, 28)')} или названием. В фигурных скобках свойство отделяют от значения двоеточием, а правило — точкой с запятой.</p>${snippet("h2 {\n  color: #ff9f1c;\n}")}`,
       starter: '/* Напиши свои CSS-правила здесь */\n',
       html: '<h1>CSS меняет мир</h1>\n<p class="lead">Стиль задаётся отдельными правилами.</p>',
       test: async () => {
@@ -1412,13 +1231,7 @@ const CSS_BLOCK = {
       title: 'Фон карточки',
       desc: `Свойство ${inlineCode('background')} задаёт цвет фона. Селектор ${inlineCode('.card')} выбирает элемент с классом ${inlineCode('card')} — нашу карточку.`,
       goals: [`Сделай фон карточки ${inlineCode('.card')} тёмно-фиолетовым ${inlineCode('#2a1f5c')}`],
-      theory: `<p>Класс в CSS выбирают через точку: ${inlineCode('.card')} означает «элементы с классом card».</p><p>${inlineCode('background')} — это сокращённая запись для фона. Для цвета можно использовать и ${inlineCode('background-color')}: результат будет тем же.</p><p>Если правил несколько, применяется то, что написано ниже, при одинаковой важности. CSS-файл подключается после базовых стилей, поэтому твоё правило перекрасит карточку.</p>${snippet(".card {\n  background: #2a1f5c;\n}")}`,
-      hints: [
-        {
-          title: 'Подсказка · Класс и фон',
-          body: `<p>Обратись к карточке по классу:</p>${snippet(".card {\n  background: #2a1f5c;\n}")}`
-        }
-      ],
+      theory: `<p>Класс в CSS выбирают через точку: ${inlineCode('.card')} означает «элементы с классом card».</p><p>${inlineCode('background')} — это сокращённая запись для фона. Для цвета можно использовать и ${inlineCode('background-color')}: результат будет тем же.</p><p>Если правил несколько, применяется то, что написано ниже, при одинаковой важности. CSS-файл подключается после базовых стилей, поэтому твоё правило переопределит базовый цвет.</p>${snippet(".panel {\n  background: #203a6b;\n}")}`,
       starter: '/* Напиши свои CSS-правила здесь */\n',
       html: '<h1>Тёмная карточка</h1>\n<p class="lead">Фон этой карточки можно изменить через CSS.</p>',
       test: async () => {
@@ -1435,13 +1248,7 @@ const CSS_BLOCK = {
       title: 'Размер шрифта',
       desc: `Свойство ${inlineCode('font-size')} задаёт размер текста. Размеры записывают в пикселях, например ${inlineCode('40px')}.`,
       goals: [`Установи заголовку ${inlineCode('h1')} размер шрифта ${inlineCode('40px')}`],
-      theory: `<p>${inlineCode('font-size')} задаёт высоту букв. Для экрана чаще всего используют пиксели: ${inlineCode('40px')}, ${inlineCode('16px')}.</p><p>Размер шрифта наследуется дочерними элементами, если у них не задан свой. Здесь правило для ${inlineCode('h1')} изменит только заголовок.</p>${snippet("h1 {\n  font-size: 40px;\n}")}`,
-      hints: [
-        {
-          title: 'Подсказка · Размер в пикселях',
-          body: snippet("h1 {\n  font-size: 40px;\n}")
-        }
-      ],
+      theory: `<p>${inlineCode('font-size')} задаёт высоту букв. Для экрана чаще всего используют пиксели: ${inlineCode('18px')}, ${inlineCode('16px')}.</p><p>Размер шрифта наследуется дочерними элементами, если у них не задан свой. Правило для конкретного селектора изменит только выбранные элементы.</p>${snippet("p {\n  font-size: 18px;\n}")}`,
       starter: '/* Напиши свои CSS-правила здесь */\n',
       html: '<h1>Большой заголовок</h1>\n<p class="lead">Размер этого заголовка задаётся в CSS.</p>',
       test: async () => {
@@ -1458,13 +1265,7 @@ const CSS_BLOCK = {
       title: 'Выравнивание текста',
       desc: `Свойство ${inlineCode('text-align')} выравнивает текст: ${inlineCode('left')} — по левому краю, ${inlineCode('center')} — по центру, ${inlineCode('right')} — по правому краю.`,
       goals: ['Выровняй абзац с классом <code>.lead</code> по центру'],
-      theory: `<p>${inlineCode('text-align')} выравнивает строки текста внутри блочного элемента. У абзаца по умолчанию выравнивание по левому краю.</p><p>Класс ${inlineCode('.lead')} есть только у нужного абзаца, поэтому правило для него не затронет заголовок.</p>${snippet(".lead {\n  text-align: center;\n}")}`,
-      hints: [
-        {
-          title: 'Подсказка · Селектор класса',
-          body: snippet(".lead {\n  text-align: center;\n}")
-        }
-      ],
+      theory: `<p>${inlineCode('text-align')} выравнивает строки текста внутри блочного элемента. У абзаца по умолчанию выравнивание по левому краю.</p><p>Класс ${inlineCode('.lead')} есть только у нужного абзаца, поэтому правило для него не затронет остальные элементы.</p>${snippet(".caption {\n  text-align: right;\n}")}`,
       starter: '/* Напиши свои CSS-правила здесь */\n',
       html: '<h1>По центру</h1>\n<p class="lead">Этот абзац нужно выровнять по центру страницы.</p>',
       test: async () => {
@@ -1486,13 +1287,7 @@ const CSS_BLOCK = {
       title: 'Рамка и скругление',
       desc: `Свойство ${inlineCode('border')} рисует рамку вокруг элемента, а ${inlineCode('border-radius')} скругляет его углы.`,
       goals: [`Добавь карточке ${inlineCode('.card')} рамку ${inlineCode('3px solid #8b7bff')}`, `Скругли углы карточки до ${inlineCode('24px')}`],
-      theory: `<p>Короткая запись ${inlineCode('border: 3px solid #8b7bff;')} задаёт сразу толщину, стиль и цвет рамки. ${inlineCode('solid')} — сплошная линия.</p><p>${inlineCode('border-radius')} скругляет углы. Значение ${inlineCode('24px')} — радиус скругления; если указать ${inlineCode('50%')}, круг получится из квадрата.</p>${snippet(".card {\n  border: 3px solid #8b7bff;\n  border-radius: 24px;\n}")}`,
-      hints: [
-        {
-          title: 'Подсказка · Рамка и радиус',
-          body: snippet(".card {\n  border: 3px solid #8b7bff;\n  border-radius: 24px;\n}")
-        }
-      ],
+      theory: `<p>Короткая запись ${inlineCode('border: 2px dashed #ff9f1c;')} задаёт сразу толщину, стиль и цвет рамки. ${inlineCode('solid')} — сплошная линия, ${inlineCode('dashed')} — пунктир.</p><p>${inlineCode('border-radius')} скругляет углы. Значение ${inlineCode('12px')} — радиус скругления; если указать ${inlineCode('50%')}, круг получится из квадрата.</p>${snippet(".frame {\n  border: 2px dashed #ff9f1c;\n  border-radius: 12px;\n}")}`,
       starter: '/* Напиши свои CSS-правила здесь */\n',
       html: '<h1>Карточка в рамке</h1>\n<p class="lead">Добавь карточке заметную рамку и скругление.</p>',
       test: async () => {
@@ -1516,13 +1311,7 @@ const CSS_BLOCK = {
       title: 'Внутренний отступ',
       desc: `${inlineCode('padding')} — внутренний отступ: расстояние между содержимым элемента и его рамкой. Он делает блок просторнее.`,
       goals: [`Добавь блоку ${inlineCode('.box')} внутренний отступ ${inlineCode('20px')} со всех сторон`],
-      theory: `<p>Блочная модель элемента состоит из содержимого, внутренних отступов (${inlineCode('padding')}), рамки (${inlineCode('border')}) и внешних отступов (${inlineCode('margin')}).</p><p>Запись ${inlineCode('padding: 20px;')} задаёт одинаковый внутренний отступ со всех четырёх сторон. Если нужно по-разному, значения перечисляют по часовой стрелке: сверху, справа, снизу, слева.</p>${snippet(".box {\n  padding: 20px;\n}")}`,
-      hints: [
-        {
-          title: 'Подсказка · Padding',
-          body: snippet(".box {\n  padding: 20px;\n}")
-        }
-      ],
+      theory: `<p>Блочная модель элемента состоит из содержимого, внутренних отступов (${inlineCode('padding')}), рамки (${inlineCode('border')}) и внешних отступов (${inlineCode('margin')}).</p><p>Запись ${inlineCode('padding: 16px;')} задаёт одинаковый внутренний отступ со всех четырёх сторон. Если нужно по-разному, значения перечисляют по часовой стрелке: сверху, справа, снизу, слева.</p>${snippet(".panel {\n  padding: 16px;\n}")}`,
       starter: '/* Напиши свои CSS-правила здесь */\n',
       html: '<div class="box">Этот блок станет просторнее, если добавить внутренний отступ.</div>',
       test: async () => {
@@ -1541,13 +1330,7 @@ const CSS_BLOCK = {
       title: 'Внешний отступ',
       desc: `${inlineCode('margin')} — внешний отступ: расстояние от элемента до соседних элементов и краёв родителя.`,
       goals: [`Добавь блоку ${inlineCode('.box')} внешний отступ ${inlineCode('32px')} со всех сторон`],
-      theory: `<p>${inlineCode('padding')} добавляет пространство внутри рамки, а ${inlineCode('margin')} — снаружи. Внешний отступ отодвигает элемент от других блоков.</p><p>Запись ${inlineCode('margin: 32px;')} задаёт одинаковый внешний отступ со всех сторон. Внешние отступы соседних блоков иногда «схлопываются» — это нормальное поведение CSS.</p>${snippet(".box {\n  margin: 32px;\n}")}`,
-      hints: [
-        {
-          title: 'Подсказка · Margin',
-          body: snippet(".box {\n  margin: 32px;\n}")
-        }
-      ],
+      theory: `<p>${inlineCode('padding')} добавляет пространство внутри рамки, а ${inlineCode('margin')} — снаружи. Внешний отступ отодвигает элемент от других блоков.</p><p>Запись ${inlineCode('margin: 24px;')} задаёт одинаковый внешний отступ со всех сторон. Внешние отступы соседних блоков иногда «схлопываются» — это нормальное поведение CSS.</p>${snippet(".panel {\n  margin: 24px;\n}")}`,
       starter: '/* Напиши свои CSS-правила здесь */\n',
       html: '<div class="box">У этого блока появится внешний отступ.</div>',
       test: async () => {
@@ -1566,13 +1349,7 @@ const CSS_BLOCK = {
       title: 'Класс для нескольких элементов',
       desc: `Один класс можно использовать на нескольких элементах. Селектор ${inlineCode('.done')} применит правило ко всем элементам с этим классом.`,
       goals: [`Сделай все элементы с классом ${inlineCode('.done')} зелёными ${inlineCode('#34d399')} и зачёркнутыми`],
-      theory: `<p>Класс — это ярлык, который можно повесить на многие элементы. Селектор ${inlineCode('.done')} сработает сразу для всех выполненных дел.</p><p>${inlineCode('text-decoration: line-through')} рисует линию через текст. Правила можно объединять в одном блоке.</p>${snippet(".done {\n  color: #34d399;\n  text-decoration: line-through;\n}")}`,
-      hints: [
-        {
-          title: 'Подсказка · Один класс — несколько элементов',
-          body: snippet(".done {\n  color: #34d399;\n  text-decoration: line-through;\n}")
-        }
-      ],
+      theory: `<p>Класс — это ярлык, который можно повесить на многие элементы. Селектор ${inlineCode('.done')} сработает сразу для всех выполненных дел.</p><p>${inlineCode('text-decoration: line-through')} рисует линию через текст, а ${inlineCode('text-decoration: underline')} — подчёркивает. Правила можно объединять в одном блоке.</p>${snippet(".old {\n  color: #ff9f1c;\n  text-decoration: underline;\n}")}`,
       starter: '/* Напиши свои CSS-правила здесь */\n',
       html: '<h1>Список дел</h1>\n<ul class="todo">\n  <li class="done">Сделать зарядку</li>\n  <li>Прочитать книгу</li>\n  <li class="done">Полить цветы</li>\n</ul>',
       test: async () => {
@@ -1603,13 +1380,7 @@ const CSS_BLOCK = {
         `Расположи участников по центру: ${inlineCode('justify-content: center')}`,
         `Добавь промежуток между ними ${inlineCode('12px')}: ${inlineCode('gap: 12px')}`
       ],
-      theory: `<p>Флекс-контейнер — родитель, у которого задано ${inlineCode('display: flex')}. Его прямые дети становятся флекс-элементами и выстраиваются в ряд по главной оси.</p><p>${inlineCode('justify-content: center')} располагает элементы по центру главной оси, а ${inlineCode('gap: 12px')} добавляет равные промежутки между ними.</p>${snippet(".row {\n  display: flex;\n  justify-content: center;\n  gap: 12px;\n}")}`,
-      hints: [
-        {
-          title: 'Подсказка · Три свойства для ряда',
-          body: snippet(".row {\n  display: flex;\n  justify-content: center;\n  gap: 12px;\n}")
-        }
-      ],
+      theory: `<p>Флекс-контейнер — родитель, у которого задано ${inlineCode('display: flex')}. Его прямые дети становятся флекс-элементами и выстраиваются в ряд по главной оси.</p><p>${inlineCode('justify-content')} выравнивает элементы по главной оси (например, <code>center</code> или <code>space-between</code>), а ${inlineCode('gap')} добавляет равные промежутки между ними.</p>${snippet(".menu {\n  display: flex;\n  justify-content: space-between;\n  gap: 16px;\n}")}`,
       starter: '/* Напиши свои CSS-правила здесь */\n',
       html: '<h1>Наша команда</h1>\n<div class="row">\n  <div class="member">Аня</div>\n  <div class="member">Боря</div>\n  <div class="member">Вера</div>\n</div>',
       test: async () => {
@@ -1632,17 +1403,7 @@ const CSS_BLOCK = {
         'Для <code>.product</code>: фон <code>#1f2550</code>, рамка <code>2px solid #8b7bff</code>, скругление <code>20px</code>, внутренний отступ <code>24px</code>, текст по центру',
         'Для <code>.price</code>: цвет <code>#ffd166</code>, размер <code>24px</code>, жирность <code>700</code>'
       ],
-      theory: `<p>В одном CSS-файле может быть много правил. Каждое правило начинается с селектора и содержит свойства в фигурных скобках.</p><p>Свойство ${inlineCode('font-weight')} задаёт жирность текста: ${inlineCode('700')} — жирный, ${inlineCode('400')} — обычный. ${inlineCode('text-align: center')} выравнивает содержимое блока по центру.</p>${snippet(".product {\n  background: #1f2550;\n  border: 2px solid #8b7bff;\n  border-radius: 20px;\n  padding: 24px;\n  text-align: center;\n}\n\n.price {\n  color: #ffd166;\n  font-size: 24px;\n  font-weight: 700;\n}")}`,
-      hints: [
-        {
-          title: 'Подсказка · Готовые правила',
-          body: snippet(".product {\n  background: #1f2550;\n  border: 2px solid #8b7bff;\n  border-radius: 20px;\n  padding: 24px;\n  text-align: center;\n}\n\n.price {\n  color: #ffd166;\n  font-size: 24px;\n  font-weight: 700;\n}")
-        },
-        {
-          title: 'Подсказка · Что проверит игра',
-          body: '<p>Проверяются все перечисленные свойства: фон, рамка, скругление, отступ и выравнивание у <code>.product</code>, а также цвет, размер и жирность у <code>.price</code>.</p>'
-        }
-      ],
+      theory: `<p>В одном CSS-файле может быть много правил. Каждое правило начинается с селектора и содержит свойства в фигурных скобках.</p><p>Свойство ${inlineCode('font-weight')} задаёт жирность текста: ${inlineCode('700')} — жирный, ${inlineCode('400')} — обычный. ${inlineCode('text-align')} выравнивает содержимое блока.</p>${snippet(".banner {\n  background: #203040;\n  border: 1px solid #ff9f1c;\n  border-radius: 12px;\n  padding: 16px;\n  text-align: right;\n}\n\n.note {\n  color: #abcdef;\n  font-size: 18px;\n  font-weight: 400;\n}")}`,
       starter: '/* Напиши свои CSS-правила здесь */\n',
       html: '<div class="product">\n  <h1>Рюкзак для учёбы</h1>\n  <p class="price">2 490 ₽</p>\n  <button type="button">Купить</button>\n</div>',
       test: async () => {
@@ -1667,11 +1428,349 @@ const CSS_BLOCK = {
   ]
 };
 
-const BLOCKS = [HTML_BLOCK, JS_BLOCK, CSS_BLOCK];
+const PRO_BLOCK = {
+  id: 'pro',
+  name: 'Продвинутая практика',
+  short: 'Практика',
+  tabPrefix: '',
+  icon: 'PRO',
+  summary: [
+    'Собираешь таблицы и формы',
+    'Используешь сложные селекторы, Grid и позиционирование',
+    'Пишешь циклы, функции и работаешь с DOM'
+  ],
+  finalText: 'Продвинутая практика: таблицы, формы, селекторы, Grid, позиционирование, циклы, функции и работа с DOM.',
+  tasks: [
+    {
+      kind: 'html',
+      title: 'Таблица расписания',
+      desc: `Таблицы состоят из строк ${inlineCode('<tr>')} и ячеек. Для заголовков столбцов используют ${inlineCode('<th>')}, для данных — ${inlineCode('<td>')}.`,
+      goals: [
+        `Создай таблицу ${inlineCode('<table>')} с тремя строками ${inlineCode('<tr>')}`,
+        'В первой строке сделай минимум две непустые ячейки-заголовка <code>th</code>',
+        'В двух следующих строках заполни минимум по две непустые ячейки <code>td</code>'
+      ],
+      theory: `<p>Таблица состоит из строк <code>tr</code>. Внутри строки находятся ячейки: <code>th</code> — заголовок, <code>td</code> — данные.</p><p>Обычно первая строка содержит заголовки столбцов, а следующие строки — значения.</p>${snippet('<table>\n  <tr>\n    <th>Заголовок 1</th>\n    <th>Заголовок 2</th>\n  </tr>\n  <tr>\n    <td>Значение 1</td>\n    <td>Значение 2</td>\n  </tr>\n</table>')}`,
+      starter: '<!-- Собери таблицу из трёх строк -->\n',
+      test: async () => {
+        const table = document.querySelector('table');
+        if (!table) return { ok: false, message: 'Таблицы пока нет. Создай <code>&lt;table&gt;</code> с тремя строками <code>&lt;tr&gt;</code>.' };
+        const rows = Array.from(table.querySelectorAll('tr'));
+        if (rows.length < 3) {
+          const word = rows.length === 1 ? 'строка' : (rows.length >= 2 && rows.length <= 4 ? 'строки' : 'строк');
+          return { ok: false, message: `В таблице пока ${rows.length} ${word}. Нужно минимум три строки.` };
+        }
+        const headers = Array.from(rows[0].querySelectorAll('th')).filter((cell) => __cq.norm(cell.textContent));
+        if (headers.length < 2) {
+          return { ok: false, message: 'В первой строке нужно минимум две непустые ячейки-заголовка <code>&lt;th&gt;</code>.' };
+        }
+        const dataRows = rows.slice(1).filter((row) => Array.from(row.querySelectorAll('td')).filter((cell) => __cq.norm(cell.textContent)).length >= 2);
+        if (dataRows.length < 2) {
+          return { ok: false, message: 'Нужно минимум две строки с данными: в каждой по две непустые ячейки <code>&lt;td&gt;</code>.' };
+        }
+        return { ok: true, message: 'Таблица готова: заголовки и данные на месте.' };
+      }
+    },
+    {
+      kind: 'html',
+      title: 'Форма знакомства',
+      desc: `Форма объединяет поля ввода. ${inlineCode('<label>')} подписывает поле, а совпадение ${inlineCode('for')} у подписи и ${inlineCode('id')} у поля связывает их.`,
+      goals: [
+        `Создай форму ${inlineCode('<form>')}`,
+        `Добавь подпись «Твоё имя» с ${inlineCode('for="username"')} и поле ${inlineCode('<input id="username" type="text">')}`,
+        `Добавь кнопку с ${inlineCode('type="button"')} и текстом «Поздороваться»`
+      ],
+      theory: `<p>Форма объединяет поля ввода. Подпись <code>label</code> связывают с полем через одинаковые значения <code>for</code> и <code>id</code>: так нажатие на подпись тоже активирует поле.</p><p>Атрибут <code>type</code> задаёт вид поля и кнопки. Для обычной кнопки, которая не отправляет форму, указывают <code>type="button"</code>.</p>${snippet('<form>\n  <label for="nickname">Никнейм</label>\n  <input id="nickname" type="text">\n  <button type="button">Отправить</button>\n</form>')}`,
+      starter: '<!-- Собери форму из подписи, поля и кнопки -->\n',
+      test: async () => {
+        const form = document.querySelector('form');
+        if (!form) return { ok: false, message: 'Формы пока нет. Создай элемент <code>&lt;form&gt;</code>.' };
+        const issues = [];
+        const label = form.querySelector('label[for="username"]');
+        const input = form.querySelector('#username');
+        const button = form.querySelector('button');
+        if (!label) {
+          issues.push('Нет подписи <code>&lt;label for="username"&gt;</code> внутри формы.');
+        } else if (!__cq.norm(label.textContent).toLowerCase().replace(/ё/g, 'е').includes('твое имя')) {
+          issues.push('Текст подписи должен быть «Твоё имя».');
+        }
+        if (!input) {
+          issues.push('Нет поля <code>&lt;input id="username"&gt;</code> внутри формы.');
+        } else if (String(input.getAttribute('type') || '').toLowerCase() !== 'text') {
+          issues.push('У поля должен быть атрибут <code>type="text"</code>.');
+        }
+        if (!button) {
+          issues.push('В форме нет кнопки <code>&lt;button&gt;</code>.');
+        } else {
+          if (String(button.getAttribute('type') || '').toLowerCase() !== 'button') {
+            issues.push('Кнопке нужен атрибут <code>type="button"</code>.');
+          }
+          if (__cq.norm(button.textContent).toLowerCase() !== 'поздороваться') {
+            issues.push('Текст кнопки должен быть «Поздороваться».');
+          }
+        }
+        if (issues.length) return { ok: false, message: issues.join('<br>') };
+        return { ok: true, message: 'Форма собрана! Подпись связана с полем, кнопка на месте.' };
+      }
+    },
+    {
+      kind: 'css',
+      title: 'Зебра для списка',
+      desc: `Псевдокласс ${inlineCode(':nth-child(even)')} выбирает каждый чётный элемент внутри родителя. Так делают «зебру» — чередование фона строк.`,
+      goals: [`Сделай фон каждого чётного пункта списка ${inlineCode('.zebra')} цветом ${inlineCode('#1b2148')}`],
+      theory: `<p>Псевдоклассы выбирают элементы по их состоянию или положению. <code>:nth-child(even)</code> срабатывает для 2-го, 4-го, 6-го… ребёнка, <code>:nth-child(odd)</code> — для 1-го, 3-го, 5-го…</p><p>Правило применяют к конкретному списку или таблице, чтобы не задеть остальные элементы.</p>${snippet('.list li:nth-child(even) {\n  background: #eef2ff;\n}')}`,
+      starter: '/* Напиши свои CSS-правила здесь */\n',
+      html: '<h1>Расписание на неделю</h1>\n<ul class="zebra">\n  <li>Понедельник</li>\n  <li>Вторник</li>\n  <li>Среда</li>\n  <li>Четверг</li>\n</ul>',
+      extraCss: '.zebra { margin-top: 8px; }\n.zebra li { padding: 7px 10px; border-bottom: 1px solid rgba(255, 255, 255, .08); }',
+      test: async () => {
+        const items = Array.from(document.querySelectorAll('.zebra li'));
+        if (items.length < 4) return { ok: false, message: 'В списке <code>.zebra</code> не хватает пунктов. Верни разметку из заготовки.' };
+        const issues = [];
+        items.forEach((item, index) => {
+          const background = getComputedStyle(item).backgroundColor;
+          if (index % 2 === 1) {
+            if (!__cq.rgb(background, 27, 33, 72)) issues.push('Чётные пункты списка пока не окрашены в <code>#1b2148</code>.');
+          } else if (__cq.rgb(background, 27, 33, 72)) {
+            issues.push('Фон должен быть только у чётных пунктов. Проверь селектор <code>.zebra li:nth-child(even)</code>.');
+          }
+        });
+        if (issues.length) return { ok: false, message: Array.from(new Set(issues)).join('<br>') };
+        return { ok: true, message: 'Зебра работает: чётные пункты выделены цветом.' };
+      }
+    },
+    {
+      kind: 'css',
+      title: 'Сетка карточек',
+      desc: `CSS Grid раскладывает элементы по строкам и колонкам. ${inlineCode('display: grid')} включает сетку, ${inlineCode('grid-template-columns')} задаёт колонки, а ${inlineCode('gap')} — промежутки.`,
+      goals: [
+        `Сделай ${inlineCode('.grid')} сеткой: ${inlineCode('display: grid')}`,
+        'Задай две колонки одинаковой ширины',
+        `Добавь промежуток между карточками ${inlineCode('12px')}`
+      ],
+      theory: `<p>CSS Grid — это раскладка по строкам и колонкам. У сетки есть контейнер с ${inlineCode('display: grid')} и его прямые дети-ячейки.</p><p>${inlineCode('grid-template-columns')} задаёт колонки, ${inlineCode('gap')} — расстояние между ячейками и строками.</p>${snippet('.layout {\n  display: grid;\n  grid-template-columns: 1fr 1fr 1fr;\n  gap: 16px;\n}')}`,
+      starter: '/* Напиши свои CSS-правила здесь */\n',
+      html: '<h1>Наши проекты</h1>\n<div class="grid">\n  <div class="tile">Игра</div>\n  <div class="tile">Сайт</div>\n  <div class="tile">Рисунок</div>\n  <div class="tile">Анимация</div>\n</div>',
+      extraCss: '.tile { padding: 18px 12px; border-radius: 12px; background: #1b2148; border: 1px solid rgba(255, 255, 255, .1); color: #e7e6ff; text-align: center; font-weight: 700; }',
+      test: async () => {
+        const grid = document.querySelector('.grid');
+        if (!grid) return { ok: false, message: 'Блок с классом <code>grid</code> не найден. Верни разметку из заготовки.' };
+        const cs = getComputedStyle(grid);
+        const issues = [];
+        if (cs.display !== 'grid') issues.push('Блок <code>.grid</code> пока не сетка. Добавь <code>display: grid;</code>.');
+        const columns = cs.gridTemplateColumns.split(/\s+/).filter(Boolean);
+        if (columns.length !== 2) issues.push('Нужно ровно две колонки. Например, <code>grid-template-columns: 1fr 1fr;</code>.');
+        if (cs.rowGap !== '12px' || cs.columnGap !== '12px') issues.push('Между карточками должен быть промежуток <code>12px</code> по вертикали и горизонтали.');
+        if (issues.length) return { ok: false, message: issues.join('<br>') };
+        return { ok: true, message: 'Сетка работает: две колонки и промежуток 12px.' };
+      }
+    },
+    {
+      kind: 'css',
+      title: 'Бейдж на карточке',
+      desc: `${inlineCode('position: relative')} задаёт точку отсчёта для абсолютно позиционированных детей. ${inlineCode('position: absolute')} вынимает элемент из потока и размещает его по координатам ${inlineCode('top')}, ${inlineCode('right')}, ${inlineCode('bottom')}, ${inlineCode('left')}.`,
+      goals: [
+        `Сделай ${inlineCode('.product')} относительно позиционированным: ${inlineCode('position: relative')}`,
+        `Поставь ${inlineCode('.badge')} в правый верхний угол карточки: ${inlineCode('position: absolute; top: 12px; right: 12px;')}`
+      ],
+      theory: `<p>Обычный поток элементов не позволяет свободно накладывать бейджи и подписи. Для этого используют позиционирование.</p><p>Родитель с <code>position: relative</code> становится системой координат. Ребёнок с <code>position: absolute</code> привязывается к ней через <code>top</code>, <code>right</code>, <code>bottom</code> и <code>left</code>.</p>${snippet('.wrapper {\n  position: relative;\n}\n\n.pin {\n  position: absolute;\n  top: 8px;\n  right: 8px;\n}')}`,
+      starter: '/* Напиши свои CSS-правила здесь */\n',
+      html: '<div class="product">\n  <span class="badge">Новинка</span>\n  <h1>Рюкзак для учёбы</h1>\n  <p>Удобный рюкзак для школы.</p>\n</div>',
+      extraCss: '.product { padding: 24px; border: 1px solid rgba(255, 255, 255, .12); border-radius: 18px; background: #1b2148; }\n.badge { display: inline-block; padding: 4px 10px; border-radius: 999px; background: #ffd166; color: #14122b; font-size: 12px; font-weight: 800; }',
+      test: async () => {
+        const product = document.querySelector('.product');
+        const badge = document.querySelector('.badge');
+        if (!product || !badge) return { ok: false, message: 'Карточка <code>.product</code> или бейдж <code>.badge</code> не найдены. Верни разметку из заготовки.' };
+        const productStyle = getComputedStyle(product);
+        const badgeStyle = getComputedStyle(badge);
+        const issues = [];
+        if (productStyle.position !== 'relative') issues.push('Карточка <code>.product</code> должна быть <code>position: relative</code>.');
+        if (badgeStyle.position !== 'absolute') issues.push('Бейдж <code>.badge</code> должен быть <code>position: absolute</code>.');
+        if (badgeStyle.top !== '12px') issues.push('Бейдж должен отступать от верхнего края на <code>12px</code>: <code>top: 12px;</code>.');
+        if (badgeStyle.right !== '12px') issues.push('Бейдж должен отступать от правого края на <code>12px</code>: <code>right: 12px;</code>.');
+        if (issues.length) return { ok: false, message: issues.join('<br>') };
+        return { ok: true, message: 'Бейдж закреплён в правом верхнем углу карточки!' };
+      }
+    },
+    {
+      kind: 'js',
+      title: 'Список из массива',
+      desc: `Массив хранит значения по порядку. Перебрать его можно циклом или методом ${inlineCode('forEach')}, а новые элементы создать через ${inlineCode('document.createElement')} и добавить через ${inlineCode('appendChild')}.`,
+      goals: [`Выведи каждый элемент массива ${inlineCode('games')} в список ${inlineCode('#games')} как отдельный ${inlineCode('<li>')}`],
+      theory: `<p>Массив записывают в квадратных скобках: элементы идут по порядку и доступны по индексу. Метод <code>forEach</code> вызывает функцию для каждого элемента.</p><p><code>document.createElement('li')</code> создаёт новый элемент, <code>textContent</code> задаёт его текст, а <code>appendChild</code> добавляет его внутрь списка.</p>${snippet("const fruits = ['Яблоко', 'Груша'];\nfruits.forEach(function (fruit) {\n  const item = document.createElement('li');\n  item.textContent = fruit;\n  list.appendChild(item);\n});")}`,
+      starter: "const games = ['Minecraft', 'Roblox', 'Terraria'];\nconst list = document.getElementById('games');\n// Перебери массив games и добавь каждый элемент в список как <li>\n",
+      html: '<h1>Мои любимые игры</h1>\n<ul id="games"></ul>',
+      test: async () => {
+        const list = document.getElementById('games');
+        if (!list) return { ok: false, message: 'Список <code>#games</code> не найден. Верни разметку из заготовки.' };
+        const expected = ['Minecraft', 'Roblox', 'Terraria'];
+        const items = Array.from(list.querySelectorAll('li')).map((item) => __cq.norm(item.textContent));
+        const issues = [];
+        if (items.length !== expected.length || expected.some((value, index) => items[index] !== value)) {
+          issues.push('В списке должны быть элементы массива <code>games</code>: Minecraft, Roblox, Terraria — по одному <code>li</code> на каждый.');
+        }
+        if (!/\.forEach\s*\(|\bfor\s*\(|\bmap\s*\(/.test(window.__cqSource || '')) {
+          issues.push('Нужно перебрать массив циклом или <code>forEach</code>, а не вставлять готовые пункты вручную.');
+        }
+        if (issues.length) return { ok: false, message: issues.join('<br>') };
+        return { ok: true, message: 'Массив перебран, все игры попали в список!' };
+      }
+    },
+    {
+      kind: 'js',
+      title: 'Переключатель темы',
+      desc: `Метод ${inlineCode('classList.toggle')} добавляет класс, если его нет, и удаляет, если он уже есть. Класс включает заранее подготовленные CSS-стили.`,
+      goals: [`По клику на кнопку ${inlineCode('#toggle')} переключай у блока ${inlineCode('#panel')} класс ${inlineCode('active')}`],
+      theory: `<p>У каждого элемента есть <code>classList</code> — список его классов. Методы <code>add</code>, <code>remove</code>, <code>toggle</code> и <code>contains</code> помогают менять классы из JavaScript.</p><p>В CSS заранее описывают состояние через класс, например <code>.panel.active</code>. Когда класс появляется, элемент получает особый стиль.</p>${snippet("button.addEventListener('click', function () {\n  box.classList.toggle('is-open');\n});")}`,
+      starter: "const panel = document.getElementById('panel');\nconst toggle = document.getElementById('toggle');\n// По клику переключай у panel класс active\n",
+      html: '<h1>Переключатель темы</h1>\n<div id="panel" class="panel">Нажми на кнопку, чтобы изменить тему блока.</div>\n<button id="toggle" type="button">Переключить тему</button>',
+      extraCss: '.panel { padding: 22px; border-radius: 16px; background: #1b2148; color: #e7e6ff; border: 1px solid rgba(255, 255, 255, .12); transition: background .2s ease, color .2s ease, border-color .2s ease; }\n.panel.active { background: #8b7bff; color: #10122a; border-color: #b39dff; }',
+      test: async () => {
+        const panel = document.getElementById('panel');
+        const toggle = document.getElementById('toggle');
+        if (!panel || !toggle) return { ok: false, message: 'Блок <code>#panel</code> или кнопка <code>#toggle</code> не найдены. Верни разметку из заготовки.' };
+        const issues = [];
+        if (panel.classList.contains('active')) issues.push('Сначала у блока <code>#panel</code> не должно быть класса <code>active</code>.');
+        toggle.click();
+        await __cq.wait(260);
+        if (!panel.classList.contains('active')) issues.push('После первого клика у <code>#panel</code> должен появиться класс <code>active</code>.');
+        if (!__cq.rgb(getComputedStyle(panel).backgroundColor, 139, 123, 255)) issues.push('После включения фон блока должен стать <code>#8b7bff</code>.');
+        toggle.click();
+        await __cq.wait(260);
+        if (panel.classList.contains('active')) issues.push('После второго клика класс <code>active</code> должен исчезнуть.');
+        if (!__cq.rgb(getComputedStyle(panel).backgroundColor, 27, 33, 72)) issues.push('После выключения фон блока должен вернуться к <code>#1b2148</code>.');
+        if (issues.length) return { ok: false, message: issues.join('<br>') };
+        return { ok: true, message: 'Переключатель работает: класс active добавляется и убирается.' };
+      }
+    },
+    {
+      kind: 'js',
+      title: 'Калькулятор скидки',
+      desc: 'Функция может принимать несколько параметров и возвращать результат. Условие внутри функции помогает обработать нулевую скидку.',
+      goals: [
+        `Создай функцию ${inlineCode('getFinalPrice(price, discount)')}`,
+        'Она должна возвращать цену с учётом скидки в процентах',
+        `Выведи в ${inlineCode('#out')} результат ${inlineCode('getFinalPrice(1000, 15)')}`
+      ],
+      theory: `<p>Функция может принимать несколько параметров. Внутри доступны все переданные значения, а <code>return</code> возвращает результат наружу.</p><p>Условие <code>if</code> внутри функции помогает обработать особый случай, например нулевую скидку.</p>${snippet("function addFee(amount, fee) {\n  if (fee === 0) {\n    return amount;\n  }\n  return amount + amount * fee / 100;\n}")}`,
+      starter: "const out = document.getElementById('out');\n// Создай функцию getFinalPrice(price, discount)\n// Выведи в out результат getFinalPrice(1000, 15)\n",
+      html: '<h1>Калькулятор скидки</h1>\n<p>Функция считает цену со скидкой.</p>\n<p id="out">Здесь появится результат</p>',
+      extraCss: '#out { color: #ffd166; font-weight: 700; font-size: 22px; }',
+      test: async () => {
+        const out = document.getElementById('out');
+        if (!out) return { ok: false, message: 'Элемент <code>#out</code> не найден. Верни разметку из заготовки.' };
+        if (typeof getFinalPrice !== 'function') {
+          return { ok: false, message: 'Функция с именем <code>getFinalPrice</code> не найдена. Создай её через <code>function getFinalPrice(price, discount) { ... }</code>.' };
+        }
+        const issues = [];
+        try {
+          const checks = [
+            { price: 1000, discount: 15, expected: 850 },
+            { price: 500, discount: 10, expected: 450 },
+            { price: 200, discount: 0, expected: 200 }
+          ];
+          checks.forEach((item) => {
+            const actual = Number(getFinalPrice(item.price, item.discount));
+            if (actual !== item.expected) {
+              issues.push(`<code>getFinalPrice(${item.price}, ${item.discount})</code> вернула ${__cq.esc(String(actual))}, а должна вернуть ${item.expected}.`);
+            }
+          });
+        } catch (error) {
+          issues.push('Вызов функции <code>getFinalPrice</code> завершился ошибкой: <code>' + __cq.esc(error && error.message ? error.message : String(error)) + '</code>.');
+        }
+        const outValue = Number(__cq.norm(out.textContent).replace(',', '.'));
+        if (outValue !== 850) {
+          issues.push(`В <code>#out</code> должно быть число 850. Сейчас: «${__cq.esc(__cq.norm(out.textContent) || 'пусто')}».`);
+        }
+        if (issues.length) return { ok: false, message: issues.join('<br>') };
+        return { ok: true, message: 'Функция работает: 1000 со скидкой 15% дают 850.' };
+      }
+    },
+    {
+      kind: 'js',
+      title: 'Список покупок',
+      desc: 'Соедини несколько приёмов: прочитай значение поля, проверь его, создай новый элемент, добавь в список и очисти поле.',
+      goals: [
+        `По клику на ${inlineCode('#add')} добавляй текст из ${inlineCode('#item')} в список ${inlineCode('#list')} как новый ${inlineCode('<li>')}`,
+        'Пустые строки и одни пробелы не добавляй, а после добавления очищай поле'
+      ],
+      theory: `<p>Значение поля ввода хранится в свойстве <code>value</code>. Метод <code>trim()</code> убирает пробелы в начале и конце строки — это помогает проверить, что поле не пустое.</p><p>Новый элемент создают через <code>document.createElement</code>, задают текст через <code>textContent</code> и добавляют внутрь контейнера через <code>appendChild</code>. После добавления поле очищают, присвоив <code>value</code> пустую строку.</p>${snippet("const value = input.value.trim();\nif (value !== '') {\n  const tag = document.createElement('span');\n  tag.textContent = value;\n  container.appendChild(tag);\n  input.value = '';\n}")}`,
+      starter: "const input = document.getElementById('item');\nconst addBtn = document.getElementById('add');\nconst list = document.getElementById('list');\n// По клику добавляй текст из поля как новый li\n// Пустой ввод и пробелы не добавляй, после добавления очищай поле\n",
+      html: '<h1>Список покупок</h1>\n<label for="item">Что купить?</label>\n<input id="item" type="text" placeholder="Например, хлеб">\n<button id="add" type="button">Добавить</button>\n<ul id="list" class="shopping"></ul>',
+      extraCss: '#list { margin-top: 16px; }',
+      test: async () => {
+        const input = document.getElementById('item');
+        const addBtn = document.getElementById('add');
+        const list = document.getElementById('list');
+        if (!input || !addBtn || !list) return { ok: false, message: 'Поле, кнопка или список не найдены. Верни разметку из заготовки.' };
+        const issues = [];
+        const count = () => list.querySelectorAll('li').length;
+        const texts = () => Array.from(list.querySelectorAll('li')).map((li) => __cq.norm(li.textContent));
+        addBtn.click();
+        await __cq.wait(30);
+        if (count() !== 0) issues.push('Пустой ввод не должен добавлять пункт.');
+        input.value = '   ';
+        addBtn.click();
+        await __cq.wait(30);
+        if (count() !== 0) issues.push('Одни пробелы не должны добавлять пункт.');
+        input.value = 'Молоко';
+        addBtn.click();
+        await __cq.wait(30);
+        if (count() !== 1 || texts()[0] !== 'Молоко') issues.push('После ввода «Молоко» в списке должен появиться один пункт «Молоко».');
+        if (input.value !== '') issues.push('После добавления поле ввода нужно очистить.');
+        input.value = 'Хлеб';
+        addBtn.click();
+        await __cq.wait(30);
+        const lastTexts = texts();
+        if (count() !== 2 || lastTexts[0] !== 'Молоко' || lastTexts[1] !== 'Хлеб') issues.push('В списке должны быть два пункта: «Молоко» и «Хлеб».');
+        if (input.value !== '') issues.push('После второго добавления поле тоже нужно очистить.');
+        if (issues.length) return { ok: false, message: Array.from(new Set(issues)).join('<br>') };
+        return { ok: true, message: 'Список покупок работает: пустой ввод игнорируется, новые пункты добавляются.' };
+      }
+    },
+    {
+      kind: 'js',
+      title: 'Мини-проект: викторина',
+      desc: `Атрибуты ${inlineCode('data-*')} хранят дополнительные данные прямо в HTML. В JavaScript они доступны через ${inlineCode('dataset')}: например, ${inlineCode('data-correct')} превращается в ${inlineCode('dataset.correct')}.`,
+      goals: [
+        'Подключи обработчик клика к каждой кнопке <code>.answer</code>',
+        `Если у нажатой кнопки ${inlineCode('data-correct="true"')} — выведи в ${inlineCode('#result')} «Верно!», иначе — «Неверно»`
+      ],
+      theory: `<p>Атрибуты <code>data-*</code> позволяют привязать к элементу собственные данные. Значение из <code>data-correct</code> в JavaScript читается как <code>element.dataset.correct</code> — это строка.</p><p>Метод <code>querySelectorAll</code> возвращает все подходящие элементы, а у <code>NodeList</code> есть <code>forEach</code>, чтобы каждому добавить обработчик события.</p>${snippet("buttons.forEach(function (button) {\n  button.addEventListener('click', function () {\n    // button.dataset... — данные конкретной кнопки\n  });\n});")}`,
+      starter: "const buttons = document.querySelectorAll('.answer');\nconst result = document.getElementById('result');\n// Для каждой кнопки добавь обработчик клика\n// Проверь dataset.correct и выведи ответ в result\n",
+      html: '<h1>Викторина</h1>\n<p>Столица Франции?</p>\n<div class="answers">\n  <button class="answer" type="button" data-correct="false">Берлин</button>\n  <button class="answer" type="button" data-correct="true">Париж</button>\n  <button class="answer" type="button" data-correct="false">Мадрид</button>\n</div>\n<p id="result">Выбери ответ</p>',
+      extraCss: '.answers { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 14px 0; }\n.answers .answer { margin: 0; padding: 8px 14px; font-size: 14px; }\n#result { font-weight: 700; color: #ffd166; }',
+      test: async () => {
+        const buttons = Array.from(document.querySelectorAll('.answer'));
+        const result = document.getElementById('result');
+        if (buttons.length !== 3 || !result) return { ok: false, message: 'Кнопки викторины или строка результата не найдены. Верни разметку из заготовки.' };
+        const issues = [];
+        const word = () => __cq.norm(result.textContent).toLowerCase().replace(/[.!]+$/g, '').trim();
+        buttons[0].click();
+        await __cq.wait(30);
+        if (word() !== 'неверно') issues.push('После нажатия «Берлин» должно появиться «Неверно».');
+        buttons[1].click();
+        await __cq.wait(30);
+        if (word() !== 'верно') issues.push('После нажатия «Париж» должно появиться «Верно!».');
+        buttons[2].click();
+        await __cq.wait(30);
+        if (word() !== 'неверно') issues.push('После нажатия «Мадрид» должно снова появиться «Неверно».');
+        if (issues.length) return { ok: false, message: issues.join('<br>') };
+        return { ok: true, message: 'Викторина работает: правильные и неправильные ответы различаются.' };
+      }
+    }
+  ]
+};
+
+const BLOCKS = [HTML_BLOCK, JS_BLOCK, CSS_BLOCK, PRO_BLOCK];
 const $ = (selector, root) => (root || document).querySelector(selector);
 const STORAGE_KEY = 'codequest-course-v1';
 const CLOSE_SCRIPT_TAG = '<' + '/script>';
 const TOTAL_TASKS = BLOCKS.reduce(function (sum, block) { return sum + block.tasks.length; }, 0);
+const EDITOR_META = {
+  html: { fileName: 'index.html', langTag: 'HTML' },
+  js: { fileName: 'script.js', langTag: 'JS' },
+  css: { fileName: 'style.css', langTag: 'CSS' }
+};
 
 const BASE_PREVIEW_CSS = `
   * { box-sizing: border-box; }
@@ -1742,6 +1841,9 @@ const BASE_PREVIEW_CSS = `
     outline: 0;
   }
   input:focus { border-color: #8b7bff; box-shadow: 0 0 0 3px rgba(124, 92, 255, .18); }
+  table { width: 100%; border-collapse: collapse; margin: 8px 0 16px; }
+  th, td { padding: 8px 10px; border: 1px solid rgba(255, 255, 255, .14); text-align: left; font-size: 14px; }
+  th { background: rgba(255, 255, 255, .06); color: #ffffff; font-weight: 700; }
   .lamp-wrap { display: flex; justify-content: center; margin: 16px 0 18px; }
   .lamp {
     width: 92px;
@@ -1804,7 +1906,6 @@ const taskDesc = $('#taskDesc');
 const taskGoals = $('#taskGoals');
 const taskTheory = $('#taskTheory');
 const taskTheoryBody = $('#taskTheoryBody');
-const taskHints = $('#taskHints');
 const editorPanel = $('#editorPanel');
 const fileName = $('#fileName');
 const langTag = $('#langTag');
@@ -1980,18 +2081,23 @@ function buildHarnessScript(rid, task, code) {
 ` + CLOSE_SCRIPT_TAG;
 }
 
+function taskKind(block, task) {
+  return task.kind || block.id;
+}
+
 function buildPreviewDocument(rid, block, task, code) {
   const harness = buildHarnessScript(rid, task, code);
   const extraCss = task.extraCss ? '\n' + task.extraCss : '';
+  const kind = taskKind(block, task);
   let inner;
   let css = BASE_PREVIEW_CSS + extraCss;
   let studentJs = '';
 
-  if (block.id === 'html') {
+  if (kind === 'html') {
     const raw = code || '';
     const visible = raw.replace(/<!--[\s\S]*?-->/g, '').trim();
     inner = visible ? raw : '<div class="cq-empty">Здесь появится твоя разметка</div>';
-  } else if (block.id === 'js') {
+  } else if (kind === 'js') {
     inner = task.html || '';
     studentJs = escapeInlineScript(code || '');
   } else {
@@ -2148,8 +2254,9 @@ function renderBlockTabs() {
     button.dataset.block = String(blockIndex);
     button.title = block.name + ' — ' + passed + ' из ' + block.tasks.length;
     button.setAttribute('aria-current', active ? 'true' : 'false');
+    const prefix = block.tabPrefix === undefined ? 'База ' : block.tabPrefix;
     button.innerHTML = '<span class="block-ico" aria-hidden="true">' + esc(block.icon) + '</span>'
-      + '<span class="block-name"><span class="block-base">База </span>' + esc(block.short) + '</span>'
+      + '<span class="block-name"><span class="block-base">' + esc(prefix) + '</span>' + esc(block.short) + '</span>'
       + '<span class="block-count">' + passed + '/' + block.tasks.length + '</span>';
     button.addEventListener('click', function () { selectBlock(blockIndex); });
     blocksNav.appendChild(button);
@@ -2177,39 +2284,24 @@ function renderMap() {
   });
 }
 
-function renderHints(hints) {
-  taskHints.innerHTML = '';
-  (hints || []).forEach(function (hint) {
-    const details = document.createElement('details');
-    details.className = 'hint';
-    const summary = document.createElement('summary');
-    summary.innerHTML = '<span class="hint-ico" aria-hidden="true">💡</span>' + esc(hint.title);
-    const body = document.createElement('div');
-    body.className = 'hint-body';
-    body.innerHTML = hint.body;
-    details.appendChild(summary);
-    details.appendChild(body);
-    taskHints.appendChild(details);
-  });
-}
-
 function renderTask() {
   const block = currentBlock();
   const blockState = state.blocks[state.block];
   const taskIndex = blockState.lastTask;
   const task = block.tasks[taskIndex];
+  const kind = taskKind(block, task);
+  const meta = EDITOR_META[kind] || EDITOR_META.html;
   taskBadge.textContent = 'Задание ' + (taskIndex + 1) + ' из ' + block.tasks.length;
-  taskTag.textContent = block.langTag;
+  taskTag.textContent = meta.langTag;
   taskTitle.textContent = task.title;
   taskDesc.innerHTML = task.desc;
   taskGoals.innerHTML = task.goals.map(function (goal) { return '<li>' + goal + '</li>'; }).join('');
   taskTheoryBody.innerHTML = task.theory || '';
   taskTheory.hidden = !task.theory;
   taskTheory.open = true;
-  renderHints(task.hints);
-  editorPanel.dataset.kind = block.id;
-  fileName.textContent = block.fileName;
-  langTag.textContent = block.langTag;
+  editorPanel.dataset.kind = kind;
+  fileName.textContent = meta.fileName;
+  langTag.textContent = meta.langTag;
   editor.value = blockState.codes[taskIndex];
   editor.scrollTop = 0;
   editor.scrollLeft = 0;
@@ -2347,8 +2439,8 @@ function openFinishModal(kind, blockIndex) {
   finishList.innerHTML = '';
   finishTrophy.textContent = kind === 'all' ? '🏆' : '🎉';
   if (kind === 'all') {
-    finishTitle.textContent = 'База веб-разработки пройдена!';
-    finishLead.textContent = 'Ты выполнил все ' + TOTAL_TASKS + ' заданий: HTML, JavaScript и CSS. Теперь ты умеешь собирать страницу, оживлять её и оформлять.';
+    finishTitle.textContent = 'Курс веб-разработки пройден!';
+    finishLead.textContent = 'Ты выполнил все ' + TOTAL_TASKS + ' заданий: HTML, JavaScript, CSS и продвинутую практику. Теперь ты умеешь собирать страницу, оживлять её, оформлять и решать более сложные задачи.';
     BLOCKS.forEach(function (block) {
       const item = document.createElement('li');
       item.innerHTML = '<span class="vic-tag">' + esc(block.short) + '</span><div>' + esc(block.finalText || block.summary[0]) + '</div>';
