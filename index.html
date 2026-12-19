@@ -1287,7 +1287,7 @@ const CSS_BLOCK = {
       title: 'Рамка и скругление',
       desc: `Свойство ${inlineCode('border')} рисует рамку вокруг элемента, а ${inlineCode('border-radius')} скругляет его углы.`,
       goals: [`Добавь карточке ${inlineCode('.card')} рамку ${inlineCode('3px solid #8b7bff')}`, `Скругли углы карточки до ${inlineCode('24px')}`],
-      theory: `<p>Короткая запись ${inlineCode('border: 2px dashed #ff9f1c;')} задаёт сразу толщину, стиль и цвет рамки. ${inlineCode('solid')} — сплошная линия, ${inlineCode('dashed')} — пунктир.</p><p>${inlineCode('border-radius')} скругляет углы. Значение ${inlineCode('12px')} — радиус скругления; если указать ${inlineCode('50%')}, круг получится из квадрата.</p>${snippet(".frame {\n  border: 2px dashed #ff9f1c;\n  border-radius: 12px;\n}")}`,
+      theory: `<p>Короткая запись ${inlineCode('border: 2px dashed #ff9f1c;')} задаёт сразу толщину, стиль и цвет рамки. ${inlineCode('solid')} — сплошная линия, ${inlineCode('dashed')} — пунктир.</p><p>${inlineCode('border-radius')} скругляет углы. Значение ${inlineCode('12px')} — радиус скругления; если указать ${inlineCode('50%')}, круг получится из квадрата.</p><p>Пример ниже — учебный: в этом задании правило должно применяться к элементу с классом <code>card</code> и использовать значения из блока «Цель».</p>${snippet(".frame {\n  border: 2px dashed #ff9f1c;\n  border-radius: 12px;\n}")}`,
       starter: '/* Напиши свои CSS-правила здесь */\n',
       html: '<h1>Карточка в рамке</h1>\n<p class="lead">Добавь карточке заметную рамку и скругление.</p>',
       test: async () => {
@@ -1303,8 +1303,37 @@ const CSS_BLOCK = {
         if (cs.borderTopLeftRadius !== '24px') {
           issues.push('Углы карточки скруглены не на <code>24px</code>. Добавь <code>border-radius: 24px;</code>.');
         }
-        if (issues.length) return { ok: false, message: issues.join('<br>') };
-        return { ok: true, message: 'Карточка получила рамку и скруглённые углы!' };
+        if (!issues.length) return { ok: true, message: 'Карточка получила рамку и скруглённые углы!' };
+        let parsedBorder = false;
+        let parsedRadius = false;
+        try {
+          for (const sheet of Array.from(document.styleSheets)) {
+            let rules;
+            try {
+              rules = Array.from(sheet.cssRules || []);
+            } catch (error) {
+              continue;
+            }
+            for (const rule of rules) {
+              if (!rule.style || !rule.selectorText) continue;
+              const selectors = rule.selectorText.split(',').map((item) => item.trim());
+              if (!selectors.includes('.card')) continue;
+              if (rule.style.borderTopWidth === '3px' && rule.style.borderTopStyle === 'solid' && __cq.rgb(rule.style.borderTopColor, 139, 123, 255)) {
+                parsedBorder = true;
+              }
+              if (rule.style.borderTopLeftRadius === '24px') {
+                parsedRadius = true;
+              }
+            }
+          }
+        } catch (error) {
+          parsedBorder = false;
+          parsedRadius = false;
+        }
+        if (parsedBorder && parsedRadius) {
+          return { ok: true, message: 'Правило написано верно: рамка и скругление заданы для карточки.' };
+        }
+        return { ok: false, message: issues.join('<br>') };
       }
     },
     {
@@ -2011,6 +2040,12 @@ function escapeInlineScript(text) {
   return String(text == null ? '' : text).replace(/<\/script/gi, '<\\/script');
 }
 
+function normalizeCssSource(text) {
+  return String(text == null ? '' : text)
+    .replace(/[\u00A0\u1680\u180E\u2000-\u200A\u202F\u205F\u3000]/g, ' ')
+    .replace(/[\u200B-\u200D\u2060\uFEFF]/g, '');
+}
+
 function buildHarnessScript(rid, task, code) {
   const source = JSON.stringify(String(code || '')).replace(/</g, '\\u003c');
   const testSource = escapeInlineScript(Function.prototype.toString.call(task.test));
@@ -2102,7 +2137,7 @@ function buildPreviewDocument(rid, block, task, code) {
     studentJs = escapeInlineScript(code || '');
   } else {
     inner = task.html || '';
-    css += '\n' + (code || '');
+    css += '\n' + normalizeCssSource(code || '');
   }
 
   let documentHtml = '<!DOCTYPE html>\n<html lang="ru">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n'
@@ -2143,6 +2178,8 @@ function startCheck() {
   hideFeedback();
   const blockIndex = state.block;
   const taskIndex = state.blocks[blockIndex].lastTask;
+  state.blocks[blockIndex].codes[taskIndex] = editor.value;
+  saveState();
   currentRid += 1;
   const rid = currentRid;
   const timeoutId = setTimeout(function () {
