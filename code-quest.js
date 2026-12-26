@@ -3461,7 +3461,8 @@ ${snippet("const button = document.querySelector('#action');\nbutton.addEventLis
       title: 'Шаг 2',
       subtitle: 'Мини-проекты',
       description: 'Идеи небольших приложений: игры, помощники и интерактивные истории.',
-      guide: `<p>Мини-проект — это маленькое приложение, которое можно показать друзьям. В одном файле у тебя есть разметка, стили и скрипт.</p>
+      guide: `<p>Мини-проект — это маленькое приложение, которое можно показать друзьям. В редакторе три вкладки: <strong>HTML</strong>, <strong>CSS</strong> и <strong>JS</strong>. Они собираются в один проект.</p>
+<p>HTML-вкладка отвечает за разметку, CSS-вкладка — за оформление, JS-вкладка — за поведение. Не нужно вставлять теги <code>&lt;style&gt;</code> и <code>&lt;script&gt;</code> в HTML-вкладку: стили и скрипт живут в своих вкладках.</p>
 <h4>План работы</h4>
 <ol>
 <li>Собери HTML-каркас: заголовок, кнопки, поля и место для результата.</li>
@@ -3520,6 +3521,12 @@ const EDITOR_META = {
   js: { fileName: 'script.js', langTag: 'JS', mode: 'javascript' },
   css: { fileName: 'style.css', langTag: 'CSS', mode: 'css' },
   project: { fileName: 'project.html', langTag: 'HTML + CSS + JS', mode: 'htmlmixed' }
+};
+const PROJECT_FILE_ORDER = ['html', 'css', 'js'];
+const PROJECT_FILE_META = {
+  html: { label: 'HTML', fileName: 'index.html', langTag: 'HTML', mode: 'htmlmixed' },
+  css: { label: 'CSS', fileName: 'style.css', langTag: 'CSS', mode: 'css' },
+  js: { label: 'JS', fileName: 'script.js', langTag: 'JS', mode: 'javascript' }
 };
 
 const BASE_PREVIEW_CSS = `
@@ -3661,10 +3668,15 @@ const taskGoals = $('#taskGoals');
 const taskTheory = $('#taskTheory');
 const taskTheoryBody = $('#taskTheoryBody');
 const editorPanel = $('#editorPanel');
+const singleFileTab = $('#singleFileTab');
+const editorFiles = $('#editorFiles');
 const fileName = $('#fileName');
 const langTag = $('#langTag');
 const editor = $('#editor');
 let editorCM = null;
+let projectFiles = { html: '', css: '', js: '' };
+let activeProjectFile = 'html';
+let projectFileByTask = {};
 const checkBtn = $('#checkBtn');
 const restoreBtn = $('#restoreBtn');
 const feedback = $('#feedback');
@@ -3956,7 +3968,7 @@ function startCheck() {
   hideFeedback();
   const blockIndex = state.block;
   const taskIndex = state.blocks[blockIndex].lastTask;
-  state.blocks[blockIndex].codes[taskIndex] = getEditorValue();
+  syncEditorToState();
   saveState();
   currentRid += 1;
   const rid = currentRid;
@@ -4179,8 +4191,26 @@ function renderTask() {
   editorPanel.dataset.kind = kind;
   fileName.textContent = meta.fileName;
   langTag.textContent = meta.langTag;
-  setEditorMode(kind);
-  setEditorValue(blockState.codes[taskIndex], { clearHistory: true });
+  if (kind === 'project') {
+    const taskKey = state.block + ':' + taskIndex;
+    projectFiles = parseProjectCode(blockState.codes[taskIndex]);
+    activeProjectFile = PROJECT_FILE_META[projectFileByTask[taskKey]] ? projectFileByTask[taskKey] : 'html';
+    singleFileTab.hidden = true;
+    editorFiles.hidden = false;
+    langTag.hidden = true;
+    renderEditorFileTabs();
+    setProjectFileMode(activeProjectFile);
+    const fileMeta = PROJECT_FILE_META[activeProjectFile];
+    fileName.textContent = fileMeta.fileName;
+    langTag.textContent = fileMeta.langTag;
+    setEditorValue(projectFiles[activeProjectFile], { clearHistory: true });
+  } else {
+    singleFileTab.hidden = false;
+    editorFiles.hidden = true;
+    langTag.hidden = false;
+    setEditorMode(kind);
+    setEditorValue(blockState.codes[taskIndex], { clearHistory: true });
+  }
   taskPanel.scrollTop = 0;
   renderStepGuide();
 }
@@ -4265,6 +4295,110 @@ function setEditorMode(kind) {
   editorCM.setOption('mode', meta.mode);
 }
 
+function parseProjectCode(code) {
+  const template = document.createElement('template');
+  template.innerHTML = String(code == null ? '' : code);
+  const cssParts = [];
+  const jsParts = [];
+  Array.from(template.content.querySelectorAll('style')).forEach(function (node) {
+    cssParts.push(node.textContent || '');
+    node.remove();
+  });
+  Array.from(template.content.querySelectorAll('script')).forEach(function (node) {
+    jsParts.push(node.textContent || '');
+    node.remove();
+  });
+  return {
+    html: template.innerHTML.trim(),
+    css: cssParts.join('\n\n').trim(),
+    js: jsParts.join('\n\n').trim()
+  };
+}
+
+function composeProjectCode(files) {
+  const source = files || {};
+  const css = String(source.css == null ? '' : source.css).trim();
+  const html = String(source.html == null ? '' : source.html).trim();
+  const js = String(source.js == null ? '' : source.js).trim();
+  const parts = [];
+  if (css) parts.push('<style>\n' + css + '\n</style>');
+  if (html) parts.push(html);
+  if (js) parts.push('<script>\n' + js + '\n' + CLOSE_SCRIPT_TAG);
+  return parts.join('\n\n');
+}
+
+function setProjectFileMode(fileKey) {
+  if (!editorCM) return;
+  const meta = PROJECT_FILE_META[fileKey] || PROJECT_FILE_META.html;
+  editorCM.setOption('mode', meta.mode);
+}
+
+function renderEditorFileTabs() {
+  editorFiles.innerHTML = '';
+  PROJECT_FILE_ORDER.forEach(function (fileKey) {
+    const meta = PROJECT_FILE_META[fileKey];
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'editor-file-tab' + (fileKey === activeProjectFile ? ' active' : '');
+    button.dataset.file = fileKey;
+    button.setAttribute('role', 'tab');
+    button.setAttribute('aria-selected', fileKey === activeProjectFile ? 'true' : 'false');
+    button.title = meta.fileName;
+    button.textContent = meta.label;
+    button.addEventListener('click', function () { switchProjectFile(fileKey); });
+    editorFiles.appendChild(button);
+  });
+}
+
+function switchProjectFile(fileKey) {
+  if (!PROJECT_FILE_META[fileKey] || fileKey === activeProjectFile) return;
+  if (taskKind(currentBlock(), currentTask()) !== 'project') return;
+  const blockIndex = state.block;
+  const blockState = state.blocks[blockIndex];
+  const taskIndex = blockState.lastTask;
+  projectFiles[activeProjectFile] = getEditorValue();
+  blockState.codes[taskIndex] = composeProjectCode(projectFiles);
+  activeProjectFile = fileKey;
+  projectFileByTask[blockIndex + ':' + taskIndex] = fileKey;
+  saveState();
+  renderEditorFileTabs();
+  const meta = PROJECT_FILE_META[activeProjectFile];
+  fileName.textContent = meta.fileName;
+  langTag.textContent = meta.langTag;
+  setProjectFileMode(activeProjectFile);
+  setEditorValue(projectFiles[activeProjectFile], { clearHistory: true });
+  if (editorCM) editorCM.focus();
+}
+
+function syncEditorToState() {
+  const blockState = state.blocks[state.block];
+  const taskIndex = blockState.lastTask;
+  const task = currentTask();
+  if (taskKind(currentBlock(), task) === 'project') {
+    projectFiles[activeProjectFile] = getEditorValue();
+    blockState.codes[taskIndex] = composeProjectCode(projectFiles);
+  } else {
+    blockState.codes[taskIndex] = getEditorValue();
+  }
+}
+
+function applyCodeForCurrentTask(code) {
+  const kind = taskKind(currentBlock(), currentTask());
+  if (kind === 'project') {
+    projectFiles = parseProjectCode(code);
+    if (!PROJECT_FILE_META[activeProjectFile]) activeProjectFile = 'html';
+    renderEditorFileTabs();
+    const meta = PROJECT_FILE_META[activeProjectFile];
+    fileName.textContent = meta.fileName;
+    langTag.textContent = meta.langTag;
+    setProjectFileMode(activeProjectFile);
+    setEditorValue(projectFiles[activeProjectFile], { clearHistory: true });
+  } else {
+    setEditorMode(kind);
+    setEditorValue(code, { clearHistory: true });
+  }
+}
+
 function fallbackEditorTab(event) {
   if (event.key !== 'Tab' || event.shiftKey) return;
   event.preventDefault();
@@ -4316,8 +4450,7 @@ function initEditor() {
 }
 
 function onEditorInput() {
-  const blockState = state.blocks[state.block];
-  blockState.codes[blockState.lastTask] = getEditorValue();
+  syncEditorToState();
   saveState();
   clearPendingCheck();
   if (!feedback.hidden && (feedback.classList.contains('error') || feedback.classList.contains('info'))) {
@@ -4331,6 +4464,7 @@ function restoreStarter() {
   const blockState = state.blocks[blockIndex];
   const taskIndex = blockState.lastTask;
   const task = BLOCKS[blockIndex].tasks[taskIndex];
+  syncEditorToState();
   const previous = blockState.codes[taskIndex];
   if (previous === task.starter) {
     showFeedback('info', 'Код уже совпадает с началом задания.');
@@ -4338,7 +4472,7 @@ function restoreStarter() {
   }
   if (previewTimer) { clearTimeout(previewTimer); previewTimer = null; }
   blockState.codes[taskIndex] = task.starter;
-  setEditorValue(task.starter, { clearHistory: true });
+  applyCodeForCurrentTask(task.starter);
   saveState();
   renderPreviewNow();
   showFeedback('info', 'Код возвращён к началу задания.', {
@@ -4349,7 +4483,7 @@ function restoreStarter() {
         if (state.block !== blockIndex || state.blocks[blockIndex].lastTask !== taskIndex) return;
         if (state.blocks[blockIndex].codes[taskIndex] !== task.starter) return;
         state.blocks[blockIndex].codes[taskIndex] = previous;
-        setEditorValue(previous, { clearHistory: true });
+        applyCodeForCurrentTask(previous);
         saveState();
         hideFeedback();
         renderPreviewNow();
@@ -4472,6 +4606,7 @@ function resetAll() {
   if (previewTimer) { clearTimeout(previewTimer); previewTimer = null; }
   clearPendingCheck();
   state = freshState();
+  projectFileByTask = {};
   try { localStorage.removeItem(STORAGE_KEY); } catch (error) {}
   hideFeedback();
   closeFinishModal();

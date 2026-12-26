@@ -171,6 +171,7 @@ pre code { background: none; border: 0; padding: 0; color: inherit; font-size: i
 .btn-icon:focus-visible,
 .block-tab:focus-visible,
 .step-tab:focus-visible,
+.editor-file-tab:focus-visible,
 .level-btn:focus-visible,
 .btn:focus-visible,
 .modal-close:focus-visible,
@@ -366,6 +367,34 @@ pre code { background: none; border: 0; padding: 0; color: inherit; font-size: i
 }
 .file-tab { display: flex; align-items: center; gap: 8px; min-width: 0; font-family: var(--mono); font-size: 12px; font-weight: 700; color: #c8c4ec; }
 .file-dot { flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--amber); box-shadow: 0 0 9px rgba(255, 209, 102, .55); }
+.editor-files { flex: 1 1 auto; min-width: 0; display: flex; align-items: center; gap: 4px; overflow-x: auto; scrollbar-width: none; }
+.editor-files::-webkit-scrollbar { display: none; }
+.editor-file-tab {
+  flex: none;
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 5px 8px;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  background: transparent;
+  color: #8e89b8;
+  font-family: var(--mono);
+  font-size: 11px; font-weight: 700; line-height: 1;
+  cursor: pointer;
+  transition: background .15s ease, color .15s ease, border-color .15s ease;
+}
+.editor-file-tab::before {
+  content: "";
+  flex: none;
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: var(--file-color, #8e89b8);
+  box-shadow: 0 0 8px var(--file-color, transparent);
+}
+.editor-file-tab[data-file="html"] { --file-color: #ffd166; }
+.editor-file-tab[data-file="css"] { --file-color: #b39dff; }
+.editor-file-tab[data-file="js"] { --file-color: #22d3ee; }
+.editor-file-tab:hover { background: rgba(255, 255, 255, .06); color: #ffffff; }
+.editor-file-tab.active { background: rgba(255, 255, 255, .07); border-color: rgba(255, 255, 255, .14); color: #ffffff; }
 .lang-tag {
   flex: none; margin-left: auto;
   padding: 3px 8px;
@@ -696,7 +725,8 @@ body.modal-open { overflow: hidden; }
     <div class="col col-work">
       <section class="panel editor-panel" id="editorPanel" aria-label="Редактор кода">
         <div class="panel-head">
-          <div class="file-tab"><span class="file-dot"></span><span id="fileName">index.html</span></div>
+          <div class="file-tab" id="singleFileTab"><span class="file-dot"></span><span id="fileName">index.html</span></div>
+          <div class="editor-files" id="editorFiles" role="tablist" aria-label="Файлы проекта" hidden></div>
           <span class="lang-tag" id="langTag">HTML</span>
         </div>
         <textarea id="editor" class="editor" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off" wrap="soft" aria-label="Редактор кода"></textarea>
@@ -746,6 +776,6 @@ body.modal-open { overflow: hidden; }
   </div>
 </div>
 
-<script src="code-quest.js?v=3a61e885b5"></script>
+<script src="code-quest.js?v=6f9c1c14ff"></script>
 </body>
 </html>
