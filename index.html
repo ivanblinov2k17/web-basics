@@ -163,6 +163,7 @@ pre code { background: none; border: 0; padding: 0; color: inherit; font-size: i
 .btn-icon:hover { background: rgba(255, 255, 255, .1); color: #fff; }
 .btn-icon:focus-visible,
 .block-tab:focus-visible,
+.step-tab:focus-visible,
 .level-btn:focus-visible,
 .btn:focus-visible,
 .modal-close:focus-visible,
@@ -210,6 +211,41 @@ pre code { background: none; border: 0; padding: 0; color: inherit; font-size: i
 .map-title[data-kind="css"]::before { background: #b39dff; box-shadow: 0 0 8px rgba(179, 157, 255, .8); }
 .map-title[data-kind="pro"]::before { background: #fb7185; box-shadow: 0 0 8px rgba(251, 113, 133, .8); }
 .map-count { font-family: var(--mono); font-size: 11px; font-weight: 700; color: #8f8ab8; white-space: nowrap; }
+.step-tabs { display: flex; gap: 6px; margin-bottom: 8px; }
+.step-tab {
+  flex: 1; min-width: 0;
+  display: flex; align-items: center; gap: 8px;
+  padding: 7px 9px;
+  border: 1px solid rgba(255, 255, 255, .1);
+  border-radius: 11px;
+  background: rgba(255, 255, 255, .035);
+  color: #a9a4cf;
+  cursor: pointer;
+  text-align: left;
+  transition: background .15s ease, border-color .15s ease, color .15s ease;
+}
+.step-tab:hover { background: rgba(255, 255, 255, .075); color: #fff; }
+.step-tab.active {
+  background: linear-gradient(135deg, rgba(124, 92, 255, .32), rgba(34, 211, 238, .14));
+  border-color: rgba(147, 128, 255, .62);
+  color: #fff;
+  box-shadow: inset 0 0 0 1px rgba(147, 128, 255, .2);
+}
+.step-tab.complete .step-count { color: #9af1ce; }
+.step-tab.active.complete .step-count { color: #ffe3a1; }
+.step-label { display: flex; flex-direction: column; gap: 2px; min-width: 0; text-align: left; }
+.step-title { font-size: 9.5px; font-weight: 800; letter-spacing: .09em; text-transform: uppercase; color: #8e89b8; }
+.step-subtitle { font-size: 12px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.step-count {
+  flex: none; margin-left: auto;
+  font-family: var(--mono);
+  font-size: 10px; font-weight: 800;
+  color: #8e89b8;
+  background: rgba(255, 255, 255, .06);
+  padding: 3px 6px;
+  border-radius: 999px;
+}
+.step-tab.active .step-count { color: #ffe3a1; background: rgba(0, 0, 0, .18); }
 .level-rail { display: flex; gap: 5px; }
 .level-btn {
   flex: 1; min-width: 0;
@@ -290,7 +326,14 @@ pre code { background: none; border: 0; padding: 0; color: inherit; font-size: i
 .theory-body { padding: 0 11px 11px; font-size: 12.5px; line-height: 1.6; color: #bccbe8; }
 .theory-body p { margin: 0 0 7px; }
 .theory-body p:last-child { margin-bottom: 0; }
+.theory-body h4 { margin: 10px 0 4px; font-size: 12.5px; font-weight: 800; color: #e9e6ff; }
+.theory-body h4:first-child { margin-top: 0; }
+.theory-body ul { margin: 4px 0 8px; padding-left: 18px; }
+.theory-body li { margin: 3px 0; color: #c1cfe8; }
 .theory-body .snippet { margin-top: 7px; background: #0a0e20; border-color: rgba(255, 255, 255, .08); }
+.step-guide { margin-top: 9px; }
+.step-guide summary { padding: 7px 9px; font-size: 11.5px; }
+.step-guide .theory-body { max-height: 215px; overflow-y: auto; }
 
 .snippet {
   margin: 6px 0 0;
@@ -463,7 +506,7 @@ body.modal-open { overflow: hidden; }
 .victory-list li:nth-child(4) .vic-tag { background: #fb7185; color: #350810; }
 .victory-actions { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
 .modal-close {
-  position: absolute; top: 12px; right: 14px;
+  position: absolute; top: 12px; right: 14px; z-index: 3;
   width: 32px; height: 32px;
   border: 0; border-radius: 9px;
   background: transparent; color: #9a96c2;
@@ -544,12 +587,12 @@ body.modal-open { overflow: hidden; }
       <div class="logo" aria-hidden="true">&lt;/&gt;</div>
       <div class="brand-text">
         <div class="brand-title">Код-квест</div>
-        <div class="brand-sub">40 заданий · 4 блока</div>
+        <div class="brand-sub">80 заданий · 4 блока</div>
       </div>
     </div>
     <nav class="blocks" id="blocksNav" aria-label="Блоки заданий"></nav>
     <div class="top-right">
-      <div class="score" id="scoreBox" title="Пройдено заданий"><span id="scoreStar" aria-hidden="true">★</span><span id="scoreText">0 / 40</span></div>
+      <div class="score" id="scoreBox" title="Пройдено заданий"><span id="scoreStar" aria-hidden="true">★</span><span id="scoreText">0 / 80</span></div>
       <button class="btn-icon" id="resetAllBtn" type="button" title="Начать всё заново" aria-label="Начать всё заново">↺</button>
     </div>
   </header>
@@ -561,12 +604,17 @@ body.modal-open { overflow: hidden; }
           <div class="map-title" id="mapTitle">База HTML</div>
           <div class="map-count" id="mapCount">0 / 10</div>
         </div>
+        <div class="step-tabs" id="stepTabs" role="tablist" aria-label="Шаги блока"></div>
         <div class="level-rail" id="levelRail"></div>
+        <details class="theory step-guide" id="stepGuide">
+          <summary><span class="theory-ico" aria-hidden="true">📚</span><span id="stepGuideTitle">Материал шага</span></summary>
+          <div class="theory-body" id="stepGuideBody"></div>
+        </details>
       </section>
 
       <section class="panel task-panel" aria-labelledby="taskTitle">
         <div class="task-top">
-          <span class="chip chip-accent" id="taskBadge">Задание 1 из 10</span>
+          <span class="chip chip-accent" id="taskBadge">Шаг 1 · задание 1 из 10</span>
           <span class="chip" id="taskTag">HTML</span>
         </div>
         <h2 class="task-title" id="taskTitle"></h2>
@@ -635,6 +683,6 @@ body.modal-open { overflow: hidden; }
   </div>
 </div>
 
-<script src="code-quest.js?v=94f6c5bf90"></script>
+<script src="code-quest.js?v=53a9bdcc15"></script>
 </body>
 </html>
